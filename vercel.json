@@ -14,5 +14,11 @@
       "permanent": true
     },
     { "source": "/", "destination": "/solaris", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/solaris/calidad-y-exportacion",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    }
   ]
 }
