@@ -8,6 +8,7 @@ import {
   Database,
   FileClock,
   FileText,
+  House,
   MessageSquareText,
 } from 'lucide-react'
 import { AGRO_CASES, AGRO_STATE_LABEL } from '../data/agro'
@@ -22,7 +23,9 @@ const CHIP: Record<AgroState, string> = {
   conforme: 'bg-salvia text-salvia-ink',
 }
 
+// El mismo menú que product/components/workspace/Shell.tsx en producción.
 const NAV = [
+  { label: 'Inicio', icon: House },
   { label: 'Preguntar', icon: MessageSquareText },
   { label: 'Explorar', icon: Database },
   { label: 'Huecos', icon: AlertTriangle },

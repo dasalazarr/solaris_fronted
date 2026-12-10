@@ -3,6 +3,7 @@ import { AgroWindow } from '../components/AgroWindow'
 import { DemoForm } from '../components/DemoForm'
 import { PageEffects } from '../components/PageEffects'
 import { PedirDemo } from '../components/PiezaCta'
+import { VideoCalidad } from '../components/VideoCalidad'
 import { Button, Container, Evidence, Logo, Reveal, cx } from '../components/ui'
 import { AGRO_COMPANY } from '../data/agro'
 import { DemoRequestProvider } from '../lib/demoRequest'
@@ -30,22 +31,11 @@ function Antetitulo({ children, onDark = false }: { children: ReactNode; onDark?
   )
 }
 
-function Titulo({
-  id,
-  children,
-  small = false,
-}: {
-  id: string
-  children: ReactNode
-  small?: boolean
-}) {
+function Titulo({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2
       id={id}
-      className={cx(
-        'headline mt-3.5 leading-[1.06]',
-        small ? 'text-[30px] md:text-[40px]' : 'text-[32px] md:text-[46px] lg:text-[50px]',
-      )}
+      className="headline mt-3.5 text-[32px] leading-[1.06] md:text-[46px] lg:text-[50px]"
     >
       {children}
     </h2>
@@ -189,6 +179,34 @@ export function CalidadPage() {
             </Container>
           </section>
 
+          {/* En uso: la película de calidad y exportación (video/, ADR-0037) */}
+          <section
+            aria-labelledby="h-video"
+            className="sobre-oscuro bg-ink bg-[radial-gradient(70%_50%_at_50%_100%,rgba(242,181,68,.14),transparent_70%)] py-20 text-white md:py-28"
+          >
+            <Container>
+              <div className="mx-auto max-w-[1040px]">
+                <Antetitulo onDark>Míralo en uso</Antetitulo>
+                <h2
+                  id="h-video"
+                  className="headline mt-3.5 text-[32px] leading-[1.06] md:text-[46px] lg:text-[50px]"
+                >
+                  La misma conservera,{' '}
+                  <Evidence italic giro onDark>
+                    de principio a fin.
+                  </Evidence>
+                </h2>
+                <p className="mt-5 max-w-[60ch] text-[17px] text-white/72 md:text-[18px]">
+                  Una pregunta sobre una expedición, los avisos del proceso y una firma. Noventa
+                  segundos con el producto real y datos de muestra.
+                </p>
+                <div className="mt-10 md:mt-12">
+                  <VideoCalidad />
+                </div>
+              </div>
+            </Container>
+          </section>
+
           {/* Cómo funciona */}
           <section aria-labelledby="h-como" className="py-20 md:py-28">
             <Container>
@@ -317,35 +335,6 @@ export function CalidadPage() {
                     ningún documento. Después, Solaris se instala en tu empresa.
                   </p>
                 </article>
-              </div>
-            </Container>
-          </section>
-
-          {/* Quién hay detrás */}
-          <section aria-labelledby="h-quien" className="bg-solar-soft/45 py-20 md:py-24">
-            <Container>
-              <div className="mx-auto grid max-w-[880px] items-center justify-items-center gap-10 text-center md:grid-cols-[168px_minmax(0,1fr)] md:justify-items-start md:text-left">
-                {/* Monograma hasta tener la foto de Diego. */}
-                <div
-                  aria-hidden="true"
-                  className="grid size-32 place-items-center rounded-full border border-ink/12 bg-white md:size-[168px]"
-                >
-                  <span className="font-serif text-[40px] text-solar-ink italic md:text-[52px]">
-                    DS
-                  </span>
-                </div>
-                <div>
-                  <Antetitulo>Quién hay detrás</Antetitulo>
-                  <Titulo id="h-quien" small>
-                    Diego Salazar, desde Pamplona.
-                  </Titulo>
-                  <p className="mt-4 max-w-[58ch] text-[17px] text-ink/66">
-                    Construyo Solaris con Illarium. Antes de enseñarte nada, prefiero entender cómo
-                    lleváis hoy los certificados, las cadenas y las expediciones. Si Solaris no
-                    encaja, te lo digo.
-                  </p>
-                  <p className="mt-4 text-[14px] text-ink/62">Illarium · Pamplona, Navarra</p>
-                </div>
               </div>
             </Container>
           </section>
