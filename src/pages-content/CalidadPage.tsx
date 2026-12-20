@@ -1,13 +1,13 @@
-import type { ReactNode } from 'react'
-import { AgroWindow } from '../components/AgroWindow'
+import { CasoWindow } from '../components/CasoWindow'
 import { DemoForm } from '../components/DemoForm'
 import { PageEffects } from '../components/PageEffects'
+import { Antetitulo, PiezaFooter, SolCierre, Titulo } from '../components/Pieza'
 import { PedirDemo } from '../components/PiezaCta'
 import { VideoCalidad } from '../components/VideoCalidad'
-import { Button, Container, Evidence, Logo, Reveal, cx } from '../components/ui'
-import { AGRO_COMPANY } from '../data/agro'
+import { Button, Container, Evidence, Logo, Reveal } from '../components/ui'
+import { AGRO_COMPANY, AGRO_WINDOW } from '../data/agro'
 import { DemoRequestProvider } from '../lib/demoRequest'
-import { BASE_PATH, CONTACT_EMAIL } from '../lib/site'
+import { CONTACT_EMAIL } from '../lib/site'
 
 /*
  * Pieza «Calidad y exportación» (ADR-0037, raíz): se comparte solo por enlace directo, con noindex,
@@ -17,30 +17,6 @@ import { BASE_PATH, CONTACT_EMAIL } from '../lib/site'
  */
 
 const MAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Solaris · calidad y exportación')}`
-
-function Antetitulo({ children, onDark = false }: { children: ReactNode; onDark?: boolean }) {
-  return (
-    <p className={cx('text-[14.5px] font-medium', onDark ? 'text-solar' : 'text-solar-ink')}>
-      {/* Punto en línea: si el texto se parte, se queda pegado a la primera palabra. */}
-      <span
-        className="mr-2.5 inline-block size-2 -translate-y-px rounded-full bg-solar align-middle"
-        aria-hidden="true"
-      />
-      {children}
-    </p>
-  )
-}
-
-function Titulo({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <h2
-      id={id}
-      className="headline mt-3.5 text-[32px] leading-[1.06] md:text-[46px] lg:text-[50px]"
-    >
-      {children}
-    </h2>
-  )
-}
 
 const PROBLEMAS = [
   {
@@ -138,7 +114,7 @@ export function CalidadPage() {
               </p>
 
               <div id="caso" className="scroll-mt-20">
-                <AgroWindow />
+                <CasoWindow caso={AGRO_WINDOW} />
               </div>
               <p className="mt-4 text-[14px] text-ink/62">
                 Pulsa cada aviso para ver la página que lo exige.
@@ -345,24 +321,7 @@ export function CalidadPage() {
             className="sobre-oscuro bg-ink bg-[radial-gradient(60%_55%_at_50%_0%,rgba(242,181,68,.16),transparent_70%)] py-24 text-center text-white md:py-30"
           >
             <Container>
-              <svg
-                className="mx-auto mb-6 drop-shadow-[0_0_22px_rgba(242,181,68,.55)]"
-                width="46"
-                height="46"
-                viewBox="0 0 26 26"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="13"
-                  cy="13"
-                  r="12"
-                  fill="none"
-                  stroke="#F2B544"
-                  strokeOpacity=".55"
-                  strokeWidth="1"
-                />
-                <circle cx="13" cy="13" r="7.5" fill="#F2B544" />
-              </svg>
+              <SolCierre />
               <h2 id="h-cierre" className="headline text-[34px] leading-[1.06] md:text-[50px]">
                 ¿Lo vemos con un caso{' '}
                 <Evidence italic giro onDark>
@@ -386,22 +345,7 @@ export function CalidadPage() {
           </section>
         </main>
 
-        <footer className="sobre-oscuro border-t border-white/8 bg-ink py-7 pb-10 text-[13.5px] text-white/62">
-          <Container className="flex flex-wrap justify-between gap-3">
-            <span>Solaris · un producto de Illarium · Pamplona</span>
-            <nav aria-label="Legal" className="flex gap-4.5">
-              <a href={`${BASE_PATH}/aviso-legal`} className="hover:text-white">
-                Aviso legal
-              </a>
-              <a href={`${BASE_PATH}/privacidad`} className="hover:text-white">
-                Privacidad
-              </a>
-              <a href={`${BASE_PATH}/cookies`} className="hover:text-white">
-                Cookies
-              </a>
-            </nav>
-          </Container>
-        </footer>
+        <PiezaFooter />
       </div>
 
       <DemoForm />
