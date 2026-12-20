@@ -11,15 +11,16 @@ import {
   House,
   MessageSquareText,
 } from 'lucide-react'
-import { AGRO_CASES, AGRO_STATE_LABEL } from '../data/agro'
-import type { AgroCase, AgroState } from '../data/agro'
+import { CASO_STATE_LABEL } from '../data/caso'
+import type { CasoItem, CasoState, CasoWindowData } from '../data/caso'
 import { track } from '../lib/analytics'
 import { usePrefersReducedMotion } from '../lib/hooks'
 import { Evidence, cx } from './ui'
 
-const CHIP: Record<AgroState, string> = {
+const CHIP: Record<CasoState, string> = {
   incumple: 'bg-arcilla text-arcilla-ink',
   vence: 'bg-solar-soft text-solar-ink',
+  validar: 'bg-niebla text-niebla-ink',
   conforme: 'bg-salvia text-salvia-ink',
 }
 
@@ -36,7 +37,7 @@ const NAV_SECUNDARIO = [
   { label: 'Registro', icon: FileClock },
 ]
 
-/** El fragmento exigido por el manual, con la barra de evidencia sobre la parte que decide. */
+/** El fragmento que exige o decide, con la barra de evidencia sobre la parte que decide. */
 function Marked({ quote, mark }: { quote: string; mark: string }) {
   const i = quote.indexOf(mark)
   if (i < 0) return <>{quote}</>
@@ -58,24 +59,24 @@ function Source({ children }: { children: string }) {
   )
 }
 
-function Proof({ c }: { c: AgroCase }) {
+function Proof({ c, labels }: { c: CasoItem; labels: CasoWindowData['labels'] }) {
   return (
     <>
       <p className="text-[13px] text-ink/62">
-        Regla del manual · <span className="font-mono text-[12px]">{c.ruleId}</span>
+        {c.ruleLabel ?? labels.rule} · <span className="font-mono text-[12px]">{c.ruleId}</span>
         <strong className="mt-0.5 block text-[15px] font-semibold text-ink">{c.rule}</strong>
       </p>
       <div>
-        <p className="mb-2 text-[12.5px] font-semibold text-ink/62">Lo que exige tu manual</p>
+        <p className="mb-2 text-[12.5px] font-semibold text-ink/62">{labels.source}</p>
         <div className="rounded-xl border border-ink/10 bg-white px-4 py-3.5">
-          <Source>{c.manual.source}</Source>
+          <Source>{c.source.source}</Source>
           <p className="font-serif text-[17px] leading-normal text-ink">
-            <Marked quote={c.manual.quote} mark={c.manual.mark} />
+            <Marked quote={c.source.quote} mark={c.source.mark} />
           </p>
         </div>
       </div>
       <div>
-        <p className="mb-2 text-[12.5px] font-semibold text-ink/62">Lo que dicen tus documentos</p>
+        <p className="mb-2 text-[12.5px] font-semibold text-ink/62">{labels.docs}</p>
         <div className="grid gap-2">
           {c.docs.map((d) => (
             <div key={d.source} className="rounded-xl border border-ink/10 bg-white px-4 py-3.5">
@@ -108,20 +109,21 @@ function Proof({ c }: { c: AgroCase }) {
 }
 
 /**
- * Ventana del producto con el proceso de muestra «Calidad y exportación»: lista de huecos y, al
- * pulsar uno, la página del manual que lo exige, los documentos que lo prueban y quién firma.
- * Reconstruida con el menú real (ProductWindow) y los datos de la plantilla agro.
+ * Ventana del producto con un proceso de muestra: lista de huecos y, al pulsar uno, el fragmento
+ * que lo exige, los documentos que lo prueban y quién firma. Reconstruida con el menú real
+ * (ProductWindow) y los datos que cada pieza copia de su plantilla.
  */
-export function AgroWindow() {
+export function CasoWindow({ caso }: { caso: CasoWindowData }) {
   const [active, setActive] = useState(0)
   const reduced = usePrefersReducedMotion()
   const proofRef = useRef<HTMLDivElement>(null)
-  const c = AGRO_CASES[active]
+  const c = caso.cases[active]
+  const proofId = `${caso.id}-prueba`
 
   const select = (i: number) => {
     if (i === active) return
     setActive(i)
-    track('pieza_calidad_hueco', { regla: AGRO_CASES[i].ruleId })
+    track(caso.trackEvent, { regla: caso.cases[i].ruleId })
     // En móvil la prueba queda debajo de la lista: se lleva a la vista para que se vea el cambio.
     if (window.matchMedia('(max-width: 767px)').matches) {
       requestAnimationFrame(() =>
@@ -133,7 +135,7 @@ export function AgroWindow() {
   return (
     <div
       role="group"
-      aria-label="Demostración de Solaris con datos de muestra: huecos del proceso de calidad y exportación"
+      aria-label={`Demostración de Solaris con datos de muestra: huecos del proceso ${caso.process}`}
       className="mx-auto mt-14 max-w-[1120px] overflow-hidden rounded-[18px] border border-ink/12 bg-white text-left shadow-[0_50px_120px_-60px_rgba(13,15,20,.38),0_60px_160px_-70px_rgba(242,181,68,.45)] md:mt-16"
     >
       <div className="flex items-center gap-3 border-b border-ink/10 bg-[#f6f5f1] px-3.5 py-2.5">
@@ -144,7 +146,7 @@ export function AgroWindow() {
         </div>
         <div className="flex min-w-0 flex-1 justify-center">
           <span className="truncate rounded-lg border border-ink/10 bg-white px-2.5 py-0.5 font-mono text-[11.5px] text-ink/62">
-            solaris · caso de muestra · Calidad y exportación
+            solaris · caso de muestra · {caso.process}
           </span>
         </div>
         <span className="flex-none rounded-full bg-solar-soft px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap text-solar-ink">
@@ -203,12 +205,12 @@ export function AgroWindow() {
             </p>
           </div>
           <ul className="grid gap-1">
-            {AGRO_CASES.map((item, i) => (
+            {caso.cases.map((item, i) => (
               <li key={item.title}>
                 <button
                   type="button"
                   aria-pressed={i === active}
-                  aria-controls="agro-prueba"
+                  aria-controls={proofId}
                   onClick={() => select(i)}
                   className={cx(
                     'grid w-full gap-1.5 rounded-xl border p-3 text-left transition-[background-color,border-color,box-shadow] duration-200',
@@ -225,7 +227,7 @@ export function AgroWindow() {
                         CHIP[item.state],
                       )}
                     >
-                      {AGRO_STATE_LABEL[item.state]}
+                      {CASO_STATE_LABEL[item.state]}
                     </span>
                   </span>
                   <span className="text-[12.5px] leading-snug text-ink/62">
@@ -243,14 +245,14 @@ export function AgroWindow() {
         </div>
 
         <div
-          id="agro-prueba"
+          id={proofId}
           ref={proofRef}
           aria-live="polite"
           className="grid scroll-mt-20 content-start gap-4.5 bg-sheet px-3.5 py-4.5 md:px-5.5 md:py-5"
         >
           {/* La clave vuelve a montar la prueba: la barra de evidencia se enciende en cada cambio. */}
           <div key={active} className="contents">
-            <Proof c={c} />
+            <Proof c={c} labels={caso.labels} />
           </div>
         </div>
       </div>

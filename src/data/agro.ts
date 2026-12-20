@@ -2,31 +2,9 @@
 // product/lib/templates/agro.json: el producto es la fuente. Empresa, cadenas, entidades y personas
 // son ficticias. Si cambia la plantilla agro, cambia esto.
 
-export type AgroState = 'incumple' | 'vence' | 'conforme'
-
-export type AgroCase = {
-  /** Lo que se lee en la lista de huecos. */
-  title: string
-  /** Identificador y contexto bajo el título; los identificadores van en `ids`. */
-  meta: string
-  ids?: readonly string[]
-  state: AgroState
-  ruleId: string
-  rule: string
-  manual: { source: string; quote: string; mark: string }
-  docs: readonly { source: string; quote: string }[]
-  /** Acción que Solaris retiene. Sin acción, el caso es conforme. */
-  action?: string
-  hold: string
-}
+import type { CasoItem, CasoWindowData } from './caso'
 
 export const AGRO_COMPANY = 'Conservas Ficticias Zalduna'
-
-export const AGRO_STATE_LABEL: Record<AgroState, string> = {
-  incumple: 'Incumple',
-  vence: 'Vence',
-  conforme: 'Conforme',
-}
 
 const MANUAL_EXPEDICIONES = {
   source: 'Manual de calidad y exportación v3 · apartado 5 · pág. 8',
@@ -35,7 +13,7 @@ const MANUAL_EXPEDICIONES = {
   mark: 'se carga sin su certificado sanitario de exportación',
 }
 
-export const AGRO_CASES: readonly AgroCase[] = [
+const AGRO_CASES: readonly CasoItem[] = [
   {
     title: 'Expedición a Canadá sin certificado sanitario',
     meta: 'carga el 10/11 · país del anexo B',
@@ -43,7 +21,7 @@ export const AGRO_CASES: readonly AgroCase[] = [
     state: 'incumple',
     ruleId: 'R-AGR-03',
     rule: 'Certificado sanitario en expediciones al anexo B',
-    manual: MANUAL_EXPEDICIONES,
+    source: MANUAL_EXPEDICIONES,
     docs: [
       {
         source: 'Plan de expediciones de noviembre de 2026 · pág. 1',
@@ -61,7 +39,7 @@ export const AGRO_CASES: readonly AgroCase[] = [
     state: 'incumple',
     ruleId: 'R-AGR-02',
     rule: 'Ficha técnica al día con la especificación del cliente',
-    manual: {
+    source: {
       source: 'Manual de calidad y exportación v3 · apartados 3 y 4 · pág. 5',
       quote:
         'Cada ficha técnica se elabora contra la versión vigente de la especificación de la cadena; si la cadena publica una versión nueva, la referencia no se sirve hasta actualizar la ficha.',
@@ -88,7 +66,7 @@ export const AGRO_CASES: readonly AgroCase[] = [
     state: 'vence',
     ruleId: 'R-AGR-01',
     rule: 'Certificados con margen para renovar',
-    manual: {
+    source: {
       source: 'Manual de calidad y exportación v3 · apartados 3 y 4 · pág. 5',
       quote:
         'Con menos de 30 días hasta la caducidad de un certificado, la Dirección de Calidad aprueba el inicio de la renovación y avisa a las cadenas que lo exigen.',
@@ -110,7 +88,7 @@ export const AGRO_CASES: readonly AgroCase[] = [
     state: 'incumple',
     ruleId: 'R-AGR-05',
     rule: 'Ningún dossier depende de una sola persona',
-    manual: {
+    source: {
       source: 'Manual de calidad y exportación v3 · apartado 7 · pág. 11',
       quote:
         'Cada dossier permanente tiene una persona responsable y una persona suplente que lo conoce y tiene acceso a toda su documentación.',
@@ -133,7 +111,7 @@ export const AGRO_CASES: readonly AgroCase[] = [
     state: 'conforme',
     ruleId: 'R-AGR-03',
     rule: 'Certificado sanitario en expediciones al anexo B',
-    manual: MANUAL_EXPEDICIONES,
+    source: MANUAL_EXPEDICIONES,
     docs: [
       {
         source: 'Plan de expediciones de noviembre de 2026 · pág. 1',
@@ -144,3 +122,15 @@ export const AGRO_CASES: readonly AgroCase[] = [
     hold: 'Conforme: no hace falta ninguna firma',
   },
 ]
+
+export const AGRO_WINDOW: CasoWindowData = {
+  id: 'agro',
+  process: 'Calidad y exportación',
+  labels: {
+    rule: 'Regla del manual',
+    source: 'Lo que exige tu manual',
+    docs: 'Lo que dicen tus documentos',
+  },
+  trackEvent: 'pieza_calidad_hueco',
+  cases: AGRO_CASES,
+}
