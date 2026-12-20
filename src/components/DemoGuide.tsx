@@ -117,17 +117,18 @@ export function WelcomeDialog({
 }) {
   return (
     <Modal open={open} onClose={onSkip} labelledBy="bienvenida-titulo">
-      <div className="relative p-6 md:p-8">
+      <div className="@container relative p-6 md:p-8">
         <CloseButton onClick={onSkip} label="Cerrar y explorar por mi cuenta" />
         <SolarisMascota size={56} flota />
         <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-ink/60 uppercase">
           Demo · datos de muestra
         </p>
-        <h2 id="bienvenida-titulo" className="headline mt-3 text-[30px] md:text-[38px]">
-          Un pedido de 18.450&nbsp;€, a punto de salir{' '}
-          <Evidence italic giro>
-            sin la firma.
-          </Evidence>
+        {/* Dos líneas a cualquier ancho: corta en la coma y la letra se ajusta al ancho de la ventana. */}
+        <h2 id="bienvenida-titulo" className="headline mt-3 text-[min(8.3cqw,38px)]">
+          <span className="block">Un pedido de 18.450&nbsp;€,</span>{' '}
+          <span className="block">
+            a punto de salir <Evidence italic>sin la firma.</Evidence>
+          </span>
         </h2>
         <p className="mt-4 text-[16px] leading-relaxed text-ink/70">
           Tu política exige la firma de Dirección financiera por encima de 15.000&nbsp;€. En tres pasos
