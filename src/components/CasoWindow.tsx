@@ -67,7 +67,9 @@ function Proof({ c, labels }: { c: CasoItem; labels: CasoWindowData['labels'] })
         <strong className="mt-0.5 block text-[15px] font-semibold text-ink">{c.rule}</strong>
       </p>
       <div>
-        <p className="mb-2 text-[12.5px] font-semibold text-ink/62">{labels.source}</p>
+        <p className="mb-2 text-[12.5px] font-semibold text-ink/62">
+          {c.sourceLabel ?? labels.source}
+        </p>
         <div className="rounded-xl border border-ink/10 bg-white px-4 py-3.5">
           <Source>{c.source.source}</Source>
           <p className="font-serif text-[17px] leading-normal text-ink">

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useDemoRequest } from '../lib/demoRequest'
 import { CONTACT_EMAIL } from '../lib/site'
 import { useInView, usePageVisible, usePrefersReducedMotion } from '../lib/hooks'
@@ -66,34 +66,51 @@ function DocumentField() {
   )
 }
 
-export function Closing() {
-  const { requestDemo } = useDemoRequest()
+/** Fondo del cierre: haz solar y campo de documentos. Lo comparten la portada y las páginas por área. */
+export function ClosingShell({
+  labelledBy,
+  children,
+}: {
+  labelledBy: string
+  children: ReactNode
+}) {
   return (
     <section
       id="cierre"
-      className="relative overflow-hidden bg-ink pt-32 pb-64 text-center text-white md:pt-40 md:pb-80"
+      aria-labelledby={labelledBy}
+      className="sobre-oscuro relative overflow-hidden bg-ink pt-32 pb-64 text-center text-white md:pt-40 md:pb-80"
     >
       <div className="sunbeam" aria-hidden="true" />
       <DocumentField />
-      <Container className="relative">
-        <h2 className="headline mx-auto max-w-[900px] text-[44px] md:text-[72px] lg:text-[80px]">
-          Pon tus procesos{' '}
-          <Evidence italic onDark giro>
-            bajo contrato.
-          </Evidence>
-        </h2>
-        <p className="mx-auto mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/65">
-          Una reunión de 30 minutos con tu sector y datos de muestra. Sin compromiso.
-        </p>
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button size="lg" onClick={() => requestDemo('cierre')}>
-            Solicitar demostración
-          </Button>
-          <Button as="a" href={`mailto:${CONTACT_EMAIL}`} size="lg" variant="ghost-dark">
-            Escribirnos
-          </Button>
-        </div>
-      </Container>
+      <Container className="relative">{children}</Container>
     </section>
+  )
+}
+
+export function Closing() {
+  const { requestDemo } = useDemoRequest()
+  return (
+    <ClosingShell labelledBy="h-cierre">
+      <h2
+        id="h-cierre"
+        className="headline mx-auto max-w-[900px] text-[44px] md:text-[72px] lg:text-[80px]"
+      >
+        Pon tus procesos{' '}
+        <Evidence italic onDark giro>
+          bajo contrato.
+        </Evidence>
+      </h2>
+      <p className="mx-auto mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/65">
+        Una reunión de 30 minutos con tu sector y datos de muestra. Sin compromiso.
+      </p>
+      <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <Button size="lg" onClick={() => requestDemo('cierre')}>
+          Solicitar demostración
+        </Button>
+        <Button as="a" href={`mailto:${CONTACT_EMAIL}`} size="lg" variant="ghost-dark">
+          Escribirnos
+        </Button>
+      </div>
+    </ClosingShell>
   )
 }

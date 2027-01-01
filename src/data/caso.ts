@@ -14,6 +14,8 @@ export type CasoItem = {
   ruleLabel?: string
   ruleId: string
   rule: string
+  /** Sustituye la etiqueta del fragmento cuando no es una exigencia, sino lo leído. */
+  sourceLabel?: string
   /** El fragmento que exige o decide, con la parte marcada. */
   source: { source: string; quote: string; mark: string }
   docs: readonly { source: string; quote: string }[]

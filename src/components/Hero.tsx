@@ -4,9 +4,10 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { useDemoRequest } from '../lib/demoRequest'
 import { track } from '../lib/analytics'
+import { AreaSwitch } from './AreaSwitch'
 import { HeroCapture } from './HeroCapture'
 import { SolarisMascota } from './SolarisMascota'
-import { Button, Container, Evidence, Eyebrow } from './ui'
+import { Button, Container, Evidence } from './ui'
 
 function Words({ text, start = 0 }: { text: string; start?: number }) {
   return (
@@ -101,7 +102,7 @@ export function Hero() {
             </div>
           </SolViajero>
         </div>
-        <Eyebrow tone="light">Para Compras y Dirección financiera</Eyebrow>
+        <AreaSwitch current="compras" />
         <h1 className="headline mx-auto mt-6 max-w-[980px] text-[44px] text-white sm:text-[64px] lg:text-[88px]">
           <Words text="Lo que tu política exige," />
           {/* El giro, en línea propia en escritorio (estrategia/resaltado.md). */}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { BASE_PATH } from '../lib/site'
 import { Footer } from './Footer'
 import { Container, Logo } from './ui'
 
@@ -55,7 +56,7 @@ export function LegalShell({ draft, children }: { draft: boolean; children: Reac
           </article>
         </Container>
       </main>
-      <Footer />
+      <Footer base={BASE_PATH} />
     </>
   )
 }

@@ -1,7 +1,22 @@
 // Copy and sample data for the Solaris landing. Drafts from the landing PRD; the demo
 // data is the product's fictitious Compras case (product/lib/solaris-data.ts).
 
-export const NAV_LINKS = [
+import { BASE_PATH } from '../lib/site'
+
+export type NavLink = { label: string; href: string }
+
+/** Áreas con página propia. La portada habla a Compras y finanzas (ADR-0037, raíz). */
+export const AREAS = [
+  { id: 'compras', label: 'Compras y finanzas', href: BASE_PATH },
+  {
+    id: 'calidad',
+    label: 'Calidad y exportación',
+    href: `${BASE_PATH}/calidad-y-exportacion`,
+  },
+] as const
+export type AreaId = (typeof AREAS)[number]['id']
+
+export const NAV_LINKS: readonly NavLink[] = [
   { label: 'Cómo funciona', href: '#producto' },
   { label: 'Demo', href: '#demo' },
   { label: 'Procesos', href: '#procesos' },
@@ -211,6 +226,19 @@ export const PACKS = [
     icon: 'cart',
   },
   {
+    // Sustituye a «Calidad IFS Food» desde el 31/12/2026: el IFS es uno de los certificados de este
+    // proceso (product/lib/templates/agro.json) y tiene página propia (ADR-0037, raíz).
+    name: 'Calidad y exportación',
+    line: 'Cruza certificados, fichas técnicas y expediciones con tu manual de calidad antes de cargar.',
+    status: 'Caso completo · datos de muestra',
+    demoHere: false,
+    href: `${BASE_PATH}/calidad-y-exportacion`,
+    linkLabel: 'Ver el caso de una conservera',
+    process: 'Calidad',
+    tone: 'salvia',
+    icon: 'shield',
+  },
+  {
     name: 'Jurídico y mercantil',
     line: 'Detecta vencimientos, anexos sin firmar y cláusulas de cambio de control en cada expediente.',
     status: 'Bajo petición · datos de muestra',
@@ -218,15 +246,6 @@ export const PACKS = [
     process: 'Jurídico',
     tone: 'lavanda',
     icon: 'scale',
-  },
-  {
-    name: 'Calidad IFS Food',
-    line: 'Cruza registros de proceso y certificados de envase de cada lote antes de liberarlo.',
-    status: 'Bajo petición · datos de muestra',
-    demoHere: false,
-    process: 'Calidad',
-    tone: 'salvia',
-    icon: 'shield',
   },
   {
     name: 'Diligencia EUDR',
@@ -258,7 +277,7 @@ export const STEPS = [
   },
 ]
 
-type FaqItem = { q: string; a: string; pendienteRevision?: boolean }
+export type FaqItem = { q: string; a: string; pendienteRevision?: boolean }
 
 const FAQ_ALL: FaqItem[] = [
   {
