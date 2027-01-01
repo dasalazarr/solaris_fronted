@@ -1,7 +1,9 @@
 // Copy and sample data for the Solaris landing. Drafts from the landing PRD; the demo
 // data is the product's fictitious Compras case (product/lib/solaris-data.ts).
 
-export const NAV_LINKS = [
+export type NavLink = { label: string; href: string }
+
+export const NAV_LINKS: readonly NavLink[] = [
   { label: 'Cómo funciona', href: '#producto' },
   { label: 'Demo', href: '#demo' },
   { label: 'Procesos', href: '#procesos' },
@@ -258,7 +260,7 @@ export const STEPS = [
   },
 ]
 
-type FaqItem = { q: string; a: string; pendienteRevision?: boolean }
+export type FaqItem = { q: string; a: string; pendienteRevision?: boolean }
 
 const FAQ_ALL: FaqItem[] = [
   {

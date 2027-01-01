@@ -1,13 +1,14 @@
 import { BASE_PATH, CONTACT_EMAIL, PRODUCT_URL } from '../lib/site'
 import { Container, Logo } from './ui'
 
-const COLUMNS = [
+/** `base`: ruta de la portada cuando el pie va en otra página, para que las anclas lleguen a ella. */
+const columns = (base: string) => [
   {
     title: 'Producto',
     links: [
-      { label: 'Cómo funciona', href: '#demo' },
-      { label: 'Procesos', href: '#procesos' },
-      { label: 'Preguntas', href: '#preguntas' },
+      { label: 'Cómo funciona', href: `${base}#demo` },
+      { label: 'Procesos', href: `${base}#procesos` },
+      { label: 'Preguntas', href: `${base}#preguntas` },
       { label: 'Entrar con tu código', href: PRODUCT_URL },
     ],
   },
@@ -28,7 +29,7 @@ const COLUMNS = [
   },
 ]
 
-export function Footer() {
+export function Footer({ base = '' }: { base?: string }) {
   return (
     <footer className="border-t border-white/8 bg-ink py-16 text-white">
       <Container>
@@ -40,7 +41,7 @@ export function Footer() {
               aprobación humana.
             </p>
           </div>
-          {COLUMNS.map((c) => (
+          {columns(base).map((c) => (
             <div key={c.title}>
               <p className="font-mono text-[11px] tracking-[0.08em] text-white/50 uppercase">
                 {c.title}
