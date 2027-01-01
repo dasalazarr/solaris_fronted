@@ -49,6 +49,9 @@ const COPY: Record<Profile, { title: string; sub: string; submit: string }> = {
   },
 }
 
+/** Las páginas por área ofrecen una demo de quince minutos: el formulario dice lo mismo que el botón. */
+const SUB_PIEZA = '15 minutos, tu proceso, datos de muestra. Te respondemos en un día laborable.'
+
 // La API corta en 2000 y las fricciones ocupan hasta 383: así nunca se pierde lo escrito.
 const COMMENT_MAX = 1600
 
@@ -315,7 +318,9 @@ export function DemoForm() {
                 {COPY[f.perfil || 'cliente'].title}
               </h2>
               <p className="mt-2 text-[15px] leading-relaxed text-ink/62">
-                {COPY[f.perfil || 'cliente'].sub}
+                {origin.startsWith('pieza-') && (f.perfil || 'cliente') === 'cliente'
+                  ? SUB_PIEZA
+                  : COPY[f.perfil || 'cliente'].sub}
               </p>
               {isClient && f.proceso && f.proceso !== 'Otro' && (
                 <p className="mt-2 text-[14px] font-medium text-solar-ink">

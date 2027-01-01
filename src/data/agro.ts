@@ -29,8 +29,9 @@ const AGRO_CASES: readonly CasoItem[] = [
           'EXP-2611-07. Destino: Canadá (anexo B). Carga: 10/11/2026. Documentos: factura proforma y lista de bultos.',
       },
     ],
+    // REV-AGR-03 es un bloqueo (product/lib/exposure.ts, HOLD_BY_DOCUMENT): firmar no libera la carga.
     action: 'Confirmar la carga al transportista',
-    hold: 'Retenida hasta que firme: Responsable de exportación',
+    hold: 'Retenida hasta que llegue el certificado: firmar no la libera',
   },
   {
     title: 'Ficha del pimiento hecha contra la versión 3',
@@ -103,6 +104,29 @@ const AGRO_CASES: readonly CasoItem[] = [
     ],
     action: 'Designar suplente del dossier',
     hold: 'Pendiente de firma: Gerencia',
+  },
+  {
+    title: 'Certificado ecológico leído de un escaneo',
+    meta: 'confianza de lectura 0,74 · por debajo de 0,80',
+    state: 'validar',
+    ruleLabel: 'Regla de lectura',
+    ruleId: 'LECTURA',
+    rule: 'Lo que se lee con una confianza menor de 0,80 lo valida una persona',
+    sourceLabel: 'Lo que se ha leído',
+    source: {
+      source: 'Registro de certificados y matriz de responsables · fila 2 (copia escaneada)',
+      quote:
+        'Certificado de producción ecológica. Operador: Conservas Ficticias Zalduna, S.L. Válido hasta el 31/03/2O27.',
+      mark: 'Válido hasta el 31/03/2O27',
+    },
+    docs: [
+      {
+        source: 'Registro de certificados · nota de la lectura',
+        quote: 'La fecha se ha leído del escaneo: la «O» del año puede ser un cero.',
+      },
+    ],
+    action: 'Validar la fecha de caducidad',
+    hold: 'Pendiente de validar: Dirección de Calidad',
   },
   {
     title: 'Expedición a México con su certificado',
