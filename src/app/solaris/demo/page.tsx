@@ -5,8 +5,10 @@ import { DemoPage } from '@/pages-content/DemoPage'
 export const metadata: Metadata = {
   title: 'Demo del proceso de compra · Solaris',
   description:
-    'Prueba Solaris con datos de muestra: preguntas con cita, huecos detectados por reglas y aprobación humana.',
+    'Prueba Solaris: preguntas con cita, huecos detectados por reglas y aprobación humana.',
   alternates: { canonical: `${BASE_PATH}/demo` },
 }
 
-export default DemoPage
+export default function DemoCompras() {
+  return <DemoPage />
+}

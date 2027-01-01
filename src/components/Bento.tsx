@@ -1,6 +1,8 @@
+'use client'
+
 import type { ReactNode } from 'react'
-import { Building2, Check, FileSignature, Lock, ScanSearch } from 'lucide-react'
-import { DEMO_QA } from '../data/content'
+import { Building2, CalendarClock, Check, FileSignature, Lock, ScanSearch } from 'lucide-react'
+import { useArea } from '../lib/area'
 import { EvidenceQuote } from './ProductWindow'
 import { Container, Evidence, Reveal, SectionTitle, cx } from './ui'
 
@@ -45,9 +47,10 @@ function SmallIcon({ children }: { children: ReactNode }) {
   )
 }
 
-const CITE = DEMO_QA[0].citations[0]
-
 export function Bento() {
+  const { bento, demo } = useArea().area
+  const cite = demo.qa[0].citations[0]
+  const ExtraIcon = bento.extra.icon === 'importe' ? Lock : CalendarClock
   return (
     <section id="capacidades" className="bg-paper pt-24 pb-24 md:pt-32 md:pb-32">
       <Container>
@@ -69,26 +72,26 @@ export function Bento() {
                 <p className="font-mono text-[10.5px] tracking-[0.08em] text-ink/60 uppercase">
                   Evidencia · cita 1
                 </p>
-                <p className="mt-2 text-[14px] font-medium">{CITE.doc}</p>
+                <p className="mt-2 text-[14px] font-medium">{cite.doc}</p>
                 <p className="font-mono text-[11px] text-ink/60">
-                  pág. {CITE.page} · {CITE.section}
+                  pág. {cite.page} · {cite.section}
                 </p>
                 <div className="mt-4 rounded-lg bg-white p-4 ring-1 ring-ink/6">
                   <EvidenceQuote
-                    quote={CITE.quote}
-                    mark={CITE.mark}
+                    quote={cite.quote}
+                    mark={cite.mark}
                     lit={false}
                     className="text-[14.5px] [.group:hover_&_mark]:bg-[length:100%_100%] [.group:focus-visible_&_mark]:bg-[length:100%_100%]"
                   />
                 </div>
               </div>
               <div className="hidden w-[150px] shrink-0 flex-col gap-2 sm:flex" aria-hidden="true">
-                {[4, 5, 6].map((pg) => (
+                {[cite.page, cite.page + 1, cite.page + 2].map((pg) => (
                   <div
                     key={pg}
                     className={cx(
                       'rounded-md bg-white p-2.5 ring-1 transition-colors duration-180',
-                      pg === 4 ? 'ring-ink/10 group-hover:ring-solar' : 'ring-ink/6',
+                      pg === cite.page ? 'ring-ink/10 group-hover:ring-solar' : 'ring-ink/6',
                     )}
                   >
                     <p className="font-mono text-[9.5px] text-ink/60">pág. {pg}</p>
@@ -97,7 +100,7 @@ export function Bento() {
                       <div
                         className={cx(
                           'h-1 w-4/5 rounded transition-colors duration-180',
-                          pg === 4 ? 'bg-ink/8 group-hover:bg-solar' : 'bg-ink/8',
+                          pg === cite.page ? 'bg-ink/8 group-hover:bg-solar' : 'bg-ink/8',
                         )}
                       />
                       <div className="h-1 w-3/5 rounded bg-ink/8" />
@@ -119,19 +122,18 @@ export function Bento() {
                 <span className="rounded bg-arcilla px-2 py-0.5 font-mono text-[10.5px] text-arcilla-ink">
                   Requiere aprobación
                 </span>
-                <span className="font-mono text-[11px] text-ink/60">PC-0412</span>
+                <span className="font-mono text-[11px] text-ink/60">{bento.approval.id}</span>
               </div>
-              <p className="mt-4 text-[15px] font-medium">
-                Válvulas DN80 INOX · Proveedor Ficticio Norte
+              <p className="mt-4 text-[15px] font-medium">{bento.approval.title}</p>
+              <p className="mt-1 text-[22px] font-semibold tracking-[-0.02em]">
+                {bento.approval.figure}
               </p>
-              <p className="mt-1 text-[22px] font-semibold tracking-[-0.02em]">18.450,00 €</p>
               <ul className="mt-3 space-y-1.5 text-[13px] text-ink/65">
-                <li className="flex items-center gap-2">
-                  <Check className="size-3.5 text-salvia-ink" /> Tres ofertas comparativas
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="size-3.5 text-salvia-ink" /> Regla R-03 evaluada
-                </li>
+                {bento.approval.checks.map((c) => (
+                  <li key={c} className="flex items-center gap-2">
+                    <Check className="size-3.5 text-salvia-ink" /> {c}
+                  </li>
+                ))}
               </ul>
               <div className="mt-5 flex gap-2">
                 <span className="relative inline-flex h-9 flex-1 items-center justify-center overflow-hidden rounded-full bg-ink text-[13.5px] font-medium text-white transition-colors duration-180 group-hover:bg-salvia-ink group-focus-visible:bg-salvia-ink">
@@ -153,7 +155,7 @@ export function Bento() {
             delay={0}
             className="xl:col-span-3"
             title="Señala lo que falta"
-            body="Cruza tus reglas con cada expediente y marca el hueco antes de que llegue a auditoría."
+            body={bento.missing}
           >
             <SmallIcon>
               <ScanSearch className="size-5" strokeWidth={1.5} />
@@ -185,12 +187,13 @@ export function Bento() {
           <Cell
             delay={240}
             className="xl:col-span-3"
-            title="Importe expuesto"
-            body="Suma lo retenido, cada importe con la página de la que sale. En el producto, con los datos de muestra: dos pedidos."
+            title={bento.extra.title}
+            body={bento.extra.body}
           >
             <div className="flex items-center gap-3 px-6 pt-6 md:px-7 md:pt-7">
               <span className="inline-flex h-11 items-center gap-2 rounded-xl bg-arcilla px-4 font-mono text-[13px] text-arcilla-ink tabular-nums">
-                <Lock className="size-4" strokeWidth={1.5} aria-hidden="true" /> 27.650,00 €
+                <ExtraIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />{' '}
+                {bento.extra.chip}
               </span>
             </div>
           </Cell>

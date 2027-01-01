@@ -9,9 +9,9 @@ const WAYS = [
     icon: Cloud,
     tag: '30 minutos',
     title: 'Demostración',
-    body: 'Tu sector con datos de muestra, en la nube, en una reunión de 30 minutos.',
+    body: 'Un caso de tu sector, en la nube, en una reunión de 30 minutos.',
     items: [
-      'Un proceso de tu sector con datos de muestra',
+      'Un proceso de tu sector, de principio a fin',
       'Preguntas, huecos y aprobaciones en vivo',
       'Sin subir ningún documento tuyo',
     ],

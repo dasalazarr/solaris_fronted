@@ -1,54 +1,23 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
-import { ONTOLOGY_PACKS } from '../data/content'
-import type { OntologyPackId } from '../data/content'
-import { track } from '../lib/analytics'
+import { PIECES } from '../data/areas'
+import { useArea } from '../lib/area'
 import { usePrefersReducedMotion } from '../lib/hooks'
+import { AreaSwitch } from './AreaSwitch'
 import { Container, Evidence, SectionTitle, cx } from './ui'
 
 /**
- * «Cómo funciona»: el bucle con la primitiva de la ontología bajo cada paso, en
- * Compras o Jurídico. Diagrama ligado al scroll: un punto solar recorre la línea
- * y enciende cada nodo al llegar. Con movimiento reducido, todos encendidos.
+ * «Cómo funciona»: primero cómo se mueve (los seis pasos del bucle) y luego de qué está hecho (las
+ * siete piezas de la ontología). Las piezas son las mismas en las dos áreas; cambia el ejemplo.
+ * Diagrama ligado al scroll: un punto solar recorre la línea y enciende cada nodo al llegar. Con
+ * movimiento reducido, todos encendidos.
  */
 export function Loop() {
+  const { area } = useArea()
   const reduced = usePrefersReducedMotion()
   const trackRef = useRef<HTMLDivElement>(null)
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [progress, setProgress] = useState(0)
-  const [packId, setPackId] = useState<OntologyPackId>('compras')
-  const pack = ONTOLOGY_PACKS.find((x) => x.id === packId) ?? ONTOLOGY_PACKS[0]
-
-  const choose = (id: OntologyPackId) => {
-    if (id === packId) return
-    setPackId(id)
-    track('ontologia_pack', { pack: id })
-  }
-
-  // Pestañas WAI-ARIA: flechas, Inicio y Fin mueven el foco y seleccionan.
-  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const last = ONTOLOGY_PACKS.length - 1
-    const next =
-      e.key === 'ArrowRight'
-        ? i === last
-          ? 0
-          : i + 1
-        : e.key === 'ArrowLeft'
-          ? i === 0
-            ? last
-            : i - 1
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? last
-              : -1
-    if (next < 0) return
-    e.preventDefault()
-    choose(ONTOLOGY_PACKS[next].id)
-    tabRefs.current[next]?.focus()
-  }
 
   useEffect(() => {
     if (reduced) return
@@ -80,7 +49,7 @@ export function Loop() {
   }, [reduced])
 
   const p = reduced ? 1 : progress
-  const n = pack.nodes.length
+  const n = area.loop.length
   const litCount = reduced ? n : Math.floor(p * (n - 1) + 0.15) + (p > 0.02 ? 1 : 0)
 
   return (
@@ -97,48 +66,9 @@ export function Loop() {
           </Evidence>
         </SectionTitle>
 
-        <div
-          role="tablist"
-          aria-label="Proceso de ejemplo"
-          className="mt-10 inline-flex rounded-full bg-ink-2 p-1 ring-1 ring-white/10"
-        >
-          {ONTOLOGY_PACKS.map((x, i) => {
-            const selected = x.id === packId
-            return (
-              <button
-                key={x.id}
-                ref={(el) => {
-                  tabRefs.current[i] = el
-                }}
-                type="button"
-                role="tab"
-                id={`ontologia-tab-${x.id}`}
-                aria-selected={selected}
-                aria-controls="ontologia-panel"
-                tabIndex={selected ? 0 : -1}
-                onClick={() => choose(x.id)}
-                onKeyDown={(e) => onTabKey(e, i)}
-                className={cx(
-                  'rounded-full px-4 py-1.5 text-[14px] font-medium transition-colors duration-180',
-                  selected ? 'bg-solar text-ink' : 'text-white/70 hover:text-white',
-                )}
-              >
-                {x.label}
-              </button>
-            )
-          })}
-        </div>
-        <p className="sr-only" aria-live="polite">
-          Ejemplo: {pack.label}
-        </p>
+        <AreaSwitch section="producto" className="mt-10" />
 
-        <div
-          ref={trackRef}
-          id="ontologia-panel"
-          role="tabpanel"
-          aria-labelledby={`ontologia-tab-${pack.id}`}
-          className="relative mt-12 md:mt-14"
-        >
+        <div ref={trackRef} className="relative mt-12 md:mt-14">
           {/* Line: horizontal on desktop, vertical on mobile */}
           <div
             aria-hidden="true"
@@ -158,7 +88,7 @@ export function Loop() {
           </div>
 
           <ol className="relative grid gap-8 lg:grid-cols-6 lg:gap-4">
-            {pack.nodes.map((node, i) => {
+            {area.loop.map((node, i) => {
               const lit = i < litCount
               return (
                 <li key={node.step} className="flex gap-5 lg:flex-col lg:gap-5">
@@ -196,19 +126,35 @@ export function Loop() {
                     >
                       {node.example}
                     </p>
-                    {/* La primitiva de la ontología queda en los datos; al comprador se le dice qué hace, no cómo se llama. */}
-                    <ul className="mt-4 space-y-1.5 border-t border-white/8 pt-3">
-                      {node.primitives.map((pr) => (
-                        <li key={pr.name} className="text-[12.5px] leading-snug text-white/70">
-                          {pr.value}
-                        </li>
-                      ))}
-                    </ul>
                   </div>
                 </li>
               )
             })}
           </ol>
+        </div>
+
+        <div className="mt-20 border-t border-white/10 pt-14 md:mt-24 md:pt-16">
+          <h3 className="headline max-w-[720px] text-[28px] md:text-[38px]">
+            Siete piezas. Las mismas en cada proceso.
+          </h3>
+          <p className="mt-4 max-w-[640px] text-[16px] leading-relaxed text-white/65 md:text-[17px]">
+            Con ellas se escribe el contrato. Cambia de área: las piezas no se mueven, cambia lo que
+            hay dentro.
+          </p>
+          <dl className="mt-10 border-b border-white/10">
+            {PIECES.map((x) => (
+              <div
+                key={x.name}
+                className="grid gap-x-6 gap-y-1 border-t border-white/10 py-4 sm:grid-cols-[130px_minmax(0,1fr)] lg:grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)] lg:items-baseline"
+              >
+                <dt className="text-[16px] font-semibold text-white">{x.name}</dt>
+                <dd className="text-[15px] leading-snug text-white/68">{x.what}</dd>
+                <dd className="text-[15px] leading-snug text-solar sm:col-start-2 lg:col-start-3">
+                  {area.pieces[x.name]}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </Container>
     </section>

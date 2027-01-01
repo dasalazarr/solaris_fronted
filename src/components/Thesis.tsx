@@ -1,21 +1,30 @@
-import { CalendarX, PenOff, ScanLine } from 'lucide-react'
-import { THESIS_CARDS } from '../data/content'
+'use client'
+
+import { CalendarX, FileStack, PackageX, PenOff, ScanLine } from 'lucide-react'
+import { useArea } from '../lib/area'
 import { Container, Evidence, Reveal, SectionTitle } from './ui'
 
-const ICONS = { firma: PenOff, caducado: CalendarX, escaneo: ScanLine }
+const ICONS = {
+  firma: PenOff,
+  caducado: CalendarX,
+  escaneo: ScanLine,
+  carga: PackageX,
+  ficha: FileStack,
+}
 
 export function Thesis() {
+  const { thesis } = useArea().area
   return (
     <section id="tesis" className="bg-paper py-24 md:py-32">
       <Container>
         <SectionTitle eyebrow="El problema">
-          El pedido está bien.{' '}
+          {thesis.claim}{' '}
           <Evidence italic giro>
-            El fallo, en otro documento.
+            {thesis.giro}
           </Evidence>
         </SectionTitle>
         <div className="mt-14 grid gap-4 md:grid-cols-3">
-          {THESIS_CARDS.map((c, i) => {
+          {thesis.cards.map((c, i) => {
             const Icon = ICONS[c.icon]
             return (
               <Reveal

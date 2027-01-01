@@ -8,8 +8,15 @@ declare global {
   }
 }
 
-export function track(event: string, props?: Props) {
+// Área que se está viendo en la portada: viaja en todos los eventos para comparar las dos.
+let currentArea = ''
+export function setTrackArea(area: string) {
+  currentArea = area
+}
+
+export function track(event: string, own?: Props) {
   if (typeof window === 'undefined') return
+  const props = currentArea ? { area: currentArea, ...own } : own
   window.plausible?.(event, props ? { props } : undefined)
   window.umami?.track(event, props)
   if (process.env.NODE_ENV === 'development') console.debug('[analytics]', event, props ?? '')

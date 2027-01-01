@@ -1,8 +1,9 @@
-import { FAQ } from '@/data/content'
+import { areaById } from '@/data/areas'
+import type { AreaId } from '@/data/areas'
 import { SITE_DESCRIPTION, SITE_URL } from '@/lib/site'
 
 /** Datos estructurados (PRD landing §9): Organization, SoftwareApplication y FAQPage. */
-export function StructuredData() {
+export function StructuredData({ area = 'compras' }: { area?: AreaId }) {
   const graph = [
     { '@type': 'Organization', '@id': `${SITE_URL}/#illarium`, name: 'Illarium', url: SITE_URL },
     {
@@ -16,7 +17,7 @@ export function StructuredData() {
     },
     {
       '@type': 'FAQPage',
-      mainEntity: FAQ.map((f) => ({
+      mainEntity: areaById(area).faq.map((f) => ({
         '@type': 'Question',
         name: f.q,
         acceptedAnswer: { '@type': 'Answer', text: f.a },
@@ -28,7 +29,10 @@ export function StructuredData() {
       type="application/ld+json"
       // JSON generado a partir de contenido propio; se escapa '<' para no cerrar la etiqueta.
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c'),
+        __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(
+          /</g,
+          '\\u003c',
+        ),
       }}
     />
   )

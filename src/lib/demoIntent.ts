@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
  * Estado con el que otra sección pide abrir la demostración: la captura del
  * hero lleva a la cita pulsada o a la aprobación, no al principio de la demo.
  */
-export type DemoIntent = { tab: 'Preguntar'; cite: number } | { tab: 'Revisar' }
+export type DemoIntent = { tab: 'Preguntar'; cite: number } | { tab: 'Revisar' | 'Huecos' }
 
 /** Ancla de la ventana de la demo (pestañas incluidas), no del título de la sección. */
 export const DEMO_APP_ID = 'demo-app'

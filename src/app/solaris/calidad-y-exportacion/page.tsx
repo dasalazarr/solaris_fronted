@@ -1,19 +1,27 @@
-import type { Metadata, Viewport } from 'next'
-import { BASE_PATH } from '@/lib/site'
-import { CalidadPage } from '@/pages-content/CalidadPage'
+import type { Metadata } from 'next'
+import { StructuredData } from '@/components/StructuredData'
+import { areaById } from '@/data/areas'
+import { OPEN_GRAPH_BASE } from '@/lib/site'
+import { Landing } from '@/pages-content/Landing'
 
-// Página por área (ADR-0037, raíz): no indexable, con o sin NOINDEX en el despliegue.
-// Enlazada desde la portada desde el 31/12/2026, pero fuera del sitemap mientras siga el noindex.
+const CALIDAD = areaById('calidad')
+
+// La portada abierta en Calidad y exportación (ADR-0040, raíz). Sigue sin indexarse, con o sin
+// NOINDEX en el despliegue, y fuera del sitemap mientras dure el noindex (ADR-0037).
 export const metadata: Metadata = {
-  title: 'Solaris para calidad y exportación',
+  title: CALIDAD.pageTitle,
   description:
-    'Certificados, fichas técnicas y expediciones cruzados con tu manual de calidad, con la página exacta y la firma de quien corresponde. Caso ficticio con datos de muestra.',
-  alternates: { canonical: `${BASE_PATH}/calidad-y-exportacion` },
+    'Certificados, fichas técnicas y expediciones cruzados con tu manual de calidad, con la página exacta y la firma de quien corresponde.',
+  alternates: { canonical: CALIDAD.href },
   robots: { index: false, follow: false },
+  openGraph: { ...OPEN_GRAPH_BASE, title: CALIDAD.pageTitle, url: CALIDAD.href },
 }
 
-export const viewport: Viewport = {
-  themeColor: '#fbfaf7',
+export default function CalidadPage() {
+  return (
+    <>
+      <StructuredData area="calidad" />
+      <Landing area="calidad" />
+    </>
+  )
 }
-
-export default CalidadPage
