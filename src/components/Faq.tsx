@@ -1,21 +1,11 @@
 'use client'
 
 import { Plus } from 'lucide-react'
-import { FAQ } from '../data/content'
 import type { FaqItem } from '../data/content'
 import { track } from '../lib/analytics'
+import { useArea } from '../lib/area'
 import { useDemoRequest } from '../lib/demoRequest'
 import { Container, Reveal } from './ui'
-
-const FAQ_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-}
 
 /** Lista de preguntas desplegables. La usan la portada y las páginas por área. */
 export function FaqList({ items }: { items: readonly FaqItem[] }) {
@@ -44,6 +34,7 @@ export function FaqList({ items }: { items: readonly FaqItem[] }) {
 }
 
 export function Faq() {
+  const { area } = useArea()
   const { requestDemo } = useDemoRequest()
   return (
     <section id="preguntas" className="border-t border-ink/6 bg-sheet py-24 md:py-32">
@@ -66,12 +57,8 @@ export function Faq() {
             Solicitar demostración
           </button>
         </Reveal>
-        <FaqList items={FAQ} />
+        <FaqList items={area.faq} />
       </Container>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD) }}
-      />
     </section>
   )
 }

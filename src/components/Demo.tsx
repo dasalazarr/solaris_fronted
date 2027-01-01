@@ -1,20 +1,20 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { AlertTriangle, ArrowUpRight, Check, CircleCheck, KeyRound, OctagonX, RotateCcw, X } from 'lucide-react'
 import {
-  DEMO_DRAFT,
-  DEMO_GAPS,
-  DEMO_LOG_SEED,
-  DEMO_OBJECT,
-  DEMO_PENDING_DATA,
-  DEMO_QA,
-  DEMO_REQUIRED_ROLE,
-  DEMO_ROLES,
-} from '../data/content'
-import type { Gap } from '../data/content'
+  AlertTriangle,
+  ArrowUpRight,
+  Check,
+  CircleCheck,
+  KeyRound,
+  OctagonX,
+  RotateCcw,
+  X,
+} from 'lucide-react'
+import type { AreaContent, Gap } from '../data/areas'
 import { track } from '../lib/analytics'
+import { useArea } from '../lib/area'
 import { DEMO_APP_ID, DEMO_EVIDENCE_ID, useDemoIntent } from '../lib/demoIntent'
 import { useDemoRequest } from '../lib/demoRequest'
 import { usePrefersReducedMotion } from '../lib/hooks'
@@ -33,7 +33,7 @@ import { EvidenceQuote, ProductWindow, WithCites } from './ProductWindow'
 import { Button, Container, Evidence, SectionTitle, cx } from './ui'
 
 const TABS = ['Preguntar', 'Explorar', 'Huecos', 'Revisar'] as const
-const OPEN_GAPS = DEMO_GAPS.filter((g) => g.severity !== 'cumplido').length
+type DemoData = AreaContent['demo']
 type Tab = (typeof TABS)[number]
 /** Pausa entre que la demo entra en pantalla y se ilumina el fragmento citado. */
 const ARRIVAL_LIGHT_MS = 250
@@ -48,25 +48,28 @@ function nowHHMM() {
 /* ---------- Preguntar ---------- */
 
 function AskTab({
+  demo,
   qi,
   cite,
   lit,
   onQuestion,
   onCite,
-  onReview,
+  onOpen,
   hint = false,
 }: {
+  demo: DemoData
   qi: number
   cite: number | null
   /** Falso un instante al llegar desde el hero: el fragmento vuelve a iluminarse. */
   lit: boolean
   onQuestion: (i: number) => void
   onCite: (n: number | null) => void
-  onReview: () => void
+  onOpen: (tab: 'Revisar' | 'Huecos') => void
   /** Recorrido guiado: señala «Abrir en Revisar». */
   hint?: boolean
 }) {
-  const qa = DEMO_QA[qi]
+  const qa = demo.qa[qi]
+  const target = qa.action?.tab
   const active = qa.citations.find((c) => c.n === cite) ?? null
 
   return (
@@ -76,7 +79,7 @@ function AskTab({
           Preguntas sugeridas
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {DEMO_QA.map((q, i) => (
+          {demo.qa.map((q, i) => (
             <button
               key={q.question}
               type="button"
@@ -129,17 +132,18 @@ function AskTab({
                   <span className="font-mono text-[12px]">Regla {qa.action.rule}</span> ·{' '}
                   {qa.action.text}
                 </span>
-                {qa.action.review && (
+                {target && (
                   <button
                     type="button"
-                    id={ANCHORS[1]}
-                    onClick={onReview}
+                    id={target === 'Revisar' ? ANCHORS[1] : undefined}
+                    onClick={() => onOpen(target)}
                     className={cx(
                       'inline-flex items-center gap-1 rounded-full bg-solar px-3 py-1 text-[12.5px] font-medium hover:brightness-95',
-                      hint && HINT_RING,
+                      hint && target === 'Revisar' && HINT_RING,
                     )}
                   >
-                    Abrir en Revisar <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    {target === 'Revisar' ? 'Abrir en Revisar' : 'Ver en Huecos'}{' '}
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -194,18 +198,21 @@ function AskTab({
 
 /* ---------- Explorar ---------- */
 
-function ExploreTab() {
+function ExploreTab({ object }: { object: DemoData['object'] }) {
   return (
     <div className="min-h-[460px] p-5 md:p-7">
       <p className="font-mono text-[11px] text-ink/60">
-        {DEMO_OBJECT.type} · {DEMO_OBJECT.id}
+        {object.type} · {object.id}
       </p>
-      <p className="mt-1 text-[17px] font-semibold">{DEMO_OBJECT.title}</p>
-      <p className="mt-1 text-[13.5px] text-ink/70">{DEMO_OBJECT.relation}</p>
+      <p className="mt-1 text-[17px] font-semibold">{object.title}</p>
+      <p className="mt-1 text-[13.5px] text-ink/70">{object.relation}</p>
 
       <ul className="mt-5 divide-y divide-ink/8 rounded-xl bg-white ring-1 ring-ink/8">
-        {DEMO_OBJECT.attributes.map((a) => (
-          <li key={a.label} className="grid gap-1 p-4 text-[13.5px] sm:grid-cols-[1fr_1fr_1fr] sm:gap-4">
+        {object.attributes.map((a) => (
+          <li
+            key={a.label}
+            className="grid gap-1 p-4 text-[13.5px] sm:grid-cols-[1fr_1fr_1fr] sm:gap-4"
+          >
             <span className="text-ink/60">{a.label}</span>
             <span className="font-medium">{a.value}</span>
             <span className="text-[12.5px] text-ink/70">
@@ -219,7 +226,7 @@ function ExploreTab() {
         Cruce con el contrato
       </p>
       <ul className="mt-3 flex flex-wrap gap-2 text-[13px]">
-        {DEMO_OBJECT.crossCheck.map((c) => (
+        {object.crossCheck.map((c) => (
           <li key={c.rule} className="rounded-md bg-white px-3 py-1.5 ring-1 ring-ink/8">
             <span className="font-mono text-[12px]">{c.rule}</span> · {c.state}
           </li>
@@ -247,6 +254,11 @@ const SEVERITY: Record<Gap['severity'], { label: string; cls: string; Icon: type
     cls: 'bg-niebla text-niebla-ink',
     Icon: AlertTriangle,
   },
+  validar: {
+    label: 'Dato por validar',
+    cls: 'bg-niebla text-niebla-ink',
+    Icon: AlertTriangle,
+  },
   cumplido: {
     label: 'Cumplido',
     cls: 'bg-salvia text-salvia-ink',
@@ -254,18 +266,25 @@ const SEVERITY: Record<Gap['severity'], { label: string; cls: string; Icon: type
   },
 }
 
-function GapsTab({ approved, onReview }: { approved: boolean; onReview: () => void }) {
+function GapsTab({
+  demo,
+  approved,
+  onReview,
+}: {
+  demo: DemoData
+  approved: boolean
+  onReview: () => void
+}) {
+  const { review } = demo
   return (
     <div className="min-h-[460px] p-5 md:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-[15px] font-semibold">Huecos detectados · Compras</p>
-        <p className="font-mono text-[11px] text-ink/60">
-          3 reglas evaluadas por el motor en 2 pedidos
-        </p>
+        <p className="text-[15px] font-semibold">{demo.gapsTitle}</p>
+        <p className="font-mono text-[11px] text-ink/60">{demo.gapsNote}</p>
       </div>
       <ul className="mt-5 divide-y divide-ink/8 rounded-xl bg-white ring-1 ring-ink/8">
-        {DEMO_GAPS.map((g) => {
-          const isReview = g.id === 'PC-0412' && g.rule === 'R-03'
+        {demo.gaps.map((g) => {
+          const isReview = g.id === review.id && g.rule === review.rule
           const resolved = approved && isReview
           const sev = SEVERITY[resolved ? 'cumplido' : g.severity]
           return (
@@ -284,7 +303,7 @@ function GapsTab({ approved, onReview }: { approved: boolean; onReview: () => vo
               <div className="min-w-0 flex-1">
                 <p className="text-[14px]">
                   <span className="font-mono text-[12px] text-ink/60">{g.id}</span> ·{' '}
-                  {resolved ? 'Aprobado por Dirección financiera' : g.title}
+                  {resolved ? `Aprobado por ${review.role}` : g.title}
                 </p>
                 <p className="mt-0.5 font-mono text-[10.5px] text-ink/60">
                   {g.rule} · {g.ref}
@@ -304,7 +323,7 @@ function GapsTab({ approved, onReview }: { approved: boolean; onReview: () => vo
         })}
       </ul>
       <p className="mt-4 rounded-lg bg-lavanda/50 p-3 text-[13px] leading-relaxed">
-        <span className="font-medium">Dato por validar.</span> {DEMO_PENDING_DATA}
+        <span className="font-medium">Dato por validar.</span> {demo.pendingData}
       </p>
     </div>
   )
@@ -313,6 +332,7 @@ function GapsTab({ approved, onReview }: { approved: boolean; onReview: () => vo
 /* ---------- Revisar ---------- */
 
 function ReviewTab({
+  review,
   status,
   log,
   role,
@@ -323,6 +343,7 @@ function ReviewTab({
   onReset,
   hint = null,
 }: {
+  review: DemoData['review']
   status: 'pendiente' | 'aprobado' | 'rechazado'
   log: { time: string; text: string; fresh?: boolean }[]
   role: string
@@ -334,7 +355,7 @@ function ReviewTab({
   /** Recorrido guiado: señala el selector de rol o el botón de aprobar. */
   hint?: 'rol' | 'aprobar' | null
 }) {
-  const canSign = role === DEMO_REQUIRED_ROLE
+  const canSign = role === review.role
   return (
     <div className="grid min-h-[460px] gap-0 lg:grid-cols-[1fr_340px]">
       <div className="p-5 md:p-7">
@@ -356,7 +377,7 @@ function ReviewTab({
             onChange={(e) => onRole(e.target.value)}
             className="max-w-full rounded-md bg-white px-2 py-1 ring-1 ring-ink/12"
           >
-            {DEMO_ROLES.map((r) => (
+            {[review.role, review.otherRole].map((r) => (
               <option key={r} value={r}>
                 {r}
               </option>
@@ -379,21 +400,17 @@ function ReviewTab({
                   ? 'Aprobado'
                   : 'Rechazado'}
             </span>
-            <span className="font-mono text-[11px] text-ink/60">PC-0412</span>
+            <span className="font-mono text-[11px] text-ink/60">{review.id}</span>
           </div>
-          <p className="mt-4 text-[16px] font-medium">
-            Válvulas DN80 INOX · Proveedor Ficticio Norte
-          </p>
-          <p className="mt-1 text-[26px] font-semibold tracking-[-0.02em]">18.450,00 €</p>
+          <p className="mt-4 text-[16px] font-medium">{review.title}</p>
+          <p className="mt-1 text-[26px] font-semibold tracking-[-0.02em]">{review.figure}</p>
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
-            <dt className="text-ink/60">Regla</dt>
-            <dd className="font-mono text-[12px]">R-03</dd>
-            <dt className="text-ink/60">Ofertas</dt>
-            <dd>3 verificadas (R-02 conforme)</dd>
-            <dt className="text-ink/60">Aprobador</dt>
-            <dd>Dirección financiera</dd>
-            <dt className="text-ink/60">Fuente</dt>
-            <dd className="font-mono text-[12px]">Pol. compras v3.2 · pág. 4 · § 2.1</dd>
+            {review.facts.map((f) => (
+              <Fragment key={f.label}>
+                <dt className="text-ink/60">{f.label}</dt>
+                <dd className={cx(f.mono && 'font-mono text-[12px]')}>{f.value}</dd>
+              </Fragment>
+            ))}
           </dl>
           <label htmlFor="demo-draft" className="mt-5 block text-[13px] font-medium">
             Borrador editable de la acción
@@ -407,8 +424,13 @@ function ReviewTab({
             className="mt-2 w-full rounded-lg bg-sheet p-3 font-mono text-[12px] leading-relaxed ring-1 ring-ink/10"
           />
           {status === 'pendiente' && !canSign && (
-            <p id="demo-role-reason" role="status" className="mt-3 rounded-lg bg-arcilla p-3 text-[13px] text-arcilla-ink">
-              La regla R-03 exige el rol «{DEMO_REQUIRED_ROLE}» para aprobar o rechazar. Rol activo: «{role}».
+            <p
+              id="demo-role-reason"
+              role="status"
+              className="mt-3 rounded-lg bg-arcilla p-3 text-[13px] text-arcilla-ink"
+            >
+              La regla {review.rule} exige el rol «{review.role}» para aprobar o rechazar. Rol
+              activo: «{role}».
             </p>
           )}
           <div className="mt-6 flex gap-2">
@@ -453,7 +475,9 @@ function ReviewTab({
         className="border-t border-ink/8 bg-white p-5 md:p-6 lg:border-t-0 lg:border-l"
         aria-label="Registro"
       >
-        <p className="font-mono text-[10.5px] tracking-[0.08em] text-ink/60 uppercase">Registro de esta demostración</p>
+        <p className="font-mono text-[10.5px] tracking-[0.08em] text-ink/60 uppercase">
+          Registro de esta demostración
+        </p>
         <ol className="mt-4 space-y-3" aria-live="polite">
           {log.map((l, i) => (
             <li
@@ -480,19 +504,27 @@ function DemoCta() {
   return (
     <div className="mt-8 flex flex-wrap items-center gap-4">
       <p className="text-[16px] text-ink/75">¿Lo vemos con un proceso como el tuyo?</p>
-      <Button size="lg" onClick={() => requestDemo('demo', 'cliente', 'Compras')}>
+      <Button size="lg" onClick={() => requestDemo('demo', 'cliente')}>
         Solicitar demostración
       </Button>
     </div>
   )
 }
 
+/** La clave reinicia la demo al cambiar de área: cada caso empieza de cero. */
 export function Demo({ standalone = false }: { standalone?: boolean }) {
+  const { area } = useArea()
+  return <DemoApp key={area.id} demo={area.demo} standalone={standalone} />
+}
+
+function DemoApp({ demo, standalone }: { demo: DemoData; standalone: boolean }) {
+  const { review, guide } = demo
+  const openGaps = demo.gaps.filter((g) => g.severity !== 'cumplido').length
   const [tab, setTab] = useState<Tab>('Preguntar')
   const [status, setStatus] = useState<'pendiente' | 'aprobado' | 'rechazado'>('pendiente')
-  const [log, setLog] = useState<{ time: string; text: string; fresh?: boolean }[]>(DEMO_LOG_SEED)
-  const [role, setRole] = useState<string>(DEMO_REQUIRED_ROLE)
-  const [draft, setDraft] = useState(DEMO_DRAFT)
+  const [log, setLog] = useState<{ time: string; text: string; fresh?: boolean }[]>([...demo.log])
+  const [role, setRole] = useState<string>(review.role)
+  const [draft, setDraft] = useState(review.draft)
   const [qi, setQi] = useState(0)
   const [cite, setCite] = useState<number | null>(1)
   const [arrival, setArrival] = useState(0)
@@ -590,7 +622,7 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
 
   const startGuide = () => {
     reset()
-    setQi(0)
+    setQi(guide.question)
     setCite(1)
     setTab('Preguntar')
     markGuideSeen()
@@ -607,20 +639,20 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
     select('Revisar')
     if (step === 1) {
       // Se empieza sin permiso de firma: la regla tiene que poder decir que no.
-      setRole(DEMO_ROLES[1])
+      setRole(review.otherRole)
       goStep(2)
     }
   }
 
   const changeRole = (next: string) => {
     setRole(next)
-    if (next !== DEMO_REQUIRED_ROLE) track('demo_rol_bloqueado')
+    if (next !== review.role) track('demo_rol_bloqueado')
     else if (step === 2) goStep(3)
   }
 
   const decide = (d: 'aprobado' | 'rechazado') => {
-    if (role !== DEMO_REQUIRED_ROLE) return
-    const edited = draft !== DEMO_DRAFT ? ' · borrador editado' : ''
+    if (role !== review.role) return
+    const edited = draft !== review.draft ? ' · borrador editado' : ''
     setStatus(d)
     if (d === 'aprobado') track('demo_aprobacion')
     if (typeof step === 'number') {
@@ -636,8 +668,8 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
         time: nowHHMM(),
         text:
           d === 'aprobado'
-            ? `PC-0412 aprobado por ${role} (rol simulado) · R-03 · evidencia enlazada${edited}`
-            : `PC-0412 rechazado por ${role} (rol simulado)${edited}`,
+            ? `${review.id} aprobado por ${role} (rol simulado) · ${review.rule} · evidencia enlazada${edited}`
+            : `${review.id} rechazado por ${role} (rol simulado)${edited}`,
         fresh: true,
       },
       ...prev.map((l) => ({ ...l, fresh: false })),
@@ -646,9 +678,9 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
 
   const reset = () => {
     setStatus('pendiente')
-    setLog(DEMO_LOG_SEED)
-    setRole(DEMO_REQUIRED_ROLE)
-    setDraft(DEMO_DRAFT)
+    setLog([...demo.log])
+    setRole(review.role)
+    setDraft(review.draft)
   }
 
   return (
@@ -658,28 +690,26 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
     >
       <Container>
         {standalone ? (
-          <SectionTitle
-            eyebrow="Demo · datos de muestra"
-            sub="Tu política exige la firma de Dirección financiera por encima de 15.000 €. Pregunta, revisa los huecos y apruébalo con el rol que exige la regla."
-          >
-            Un pedido de 18.450&nbsp;€, a punto de salir{' '}
+          <SectionTitle eyebrow="Demo" sub={guide.sub}>
+            {guide.claim}{' '}
             <Evidence italic giro>
-              sin la firma.
+              {guide.giro}
             </Evidence>
           </SectionTitle>
         ) : (
-          <SectionTitle
-            eyebrow="Demostración interactiva"
-            sub="Empresa ficticia, datos de muestra. Prueba a preguntar, explorar el pedido, revisar los huecos y aprobarlo con el rol que exige el contrato."
-          >
-            Míralo en un proceso{' '}
+          <SectionTitle eyebrow="Demostración interactiva" sub={demo.sub}>
+            {demo.claim}{' '}
             <Evidence italic giro>
-              que ya tienes.
+              {demo.giro}
             </Evidence>
           </SectionTitle>
         )}
 
-        <div id={DEMO_APP_ID} ref={appRef} className={cx('scroll-mt-6', standalone ? 'mt-10' : 'mt-12')}>
+        <div
+          id={DEMO_APP_ID}
+          ref={appRef}
+          className={cx('scroll-mt-6', standalone ? 'mt-10' : 'mt-12')}
+        >
           <div
             role="tablist"
             aria-label="Pantallas de la demostración"
@@ -711,7 +741,7 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
                       tab === t ? 'bg-white/15' : 'bg-arcilla text-arcilla-ink',
                     )}
                   >
-                    {OPEN_GAPS - (status === 'aprobado' ? 1 : 0)}
+                    {openGaps - (status === 'aprobado' ? 1 : 0)}
                   </span>
                 )}
               </button>
@@ -732,6 +762,7 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
               >
                 {tab === 'Preguntar' && (
                   <AskTab
+                    demo={demo}
                     qi={qi}
                     cite={cite}
                     lit={reduced || litFor === arrival}
@@ -740,16 +771,17 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
                       setCite(1)
                     }}
                     onCite={setCite}
-                    onReview={openReview}
+                    onOpen={(t) => (t === 'Revisar' ? openReview() : select(t))}
                     hint={step === 1}
                   />
                 )}
-                {tab === 'Explorar' && <ExploreTab />}
+                {tab === 'Explorar' && <ExploreTab object={demo.object} />}
                 {tab === 'Huecos' && (
-                  <GapsTab approved={status === 'aprobado'} onReview={openReview} />
+                  <GapsTab demo={demo} approved={status === 'aprobado'} onReview={openReview} />
                 )}
                 {tab === 'Revisar' && (
                   <ReviewTab
+                    review={review}
                     status={status}
                     log={log}
                     role={role}
@@ -763,14 +795,15 @@ export function Demo({ standalone = false }: { standalone?: boolean }) {
                 )}
               </div>
             </ProductWindow>
-            <p className="pointer-events-none absolute right-4 bottom-4 rounded-full bg-ink px-3 py-1 font-mono text-[10.5px] text-white/80 shadow-lg">
-              Demostración con datos de muestra
-            </p>
           </div>
           {!standalone && <DemoCta />}
           {standalone && (
             <>
-              <WelcomeDialog open={ready && step === 'bienvenida'} onStart={startGuide} onSkip={skipGuide} />
+              <WelcomeDialog
+                open={ready && step === 'bienvenida'}
+                onStart={startGuide}
+                onSkip={skipGuide}
+              />
               <CoachMark step={step} onSkip={skipGuide} />
               <RequestDialog
                 open={askOpen}

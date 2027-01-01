@@ -34,7 +34,7 @@ const EMPTY: Omit<Fields, 'perfil' | 'proceso'> = {
 const COPY: Record<Profile, { title: string; sub: string; submit: string }> = {
   cliente: {
     title: 'Solicitar demostración',
-    sub: '30 minutos, tu sector, datos de muestra. Te respondemos en un día laborable.',
+    sub: '30 minutos, con un caso de tu sector. Te respondemos en un día laborable.',
     submit: 'Solicitar demostración',
   },
   aliado: {
@@ -49,7 +49,7 @@ const COPY: Record<Profile, { title: string; sub: string; submit: string }> = {
   },
 }
 
-/** Las páginas por área ofrecen una demo de quince minutos: el formulario dice lo mismo que el botón. */
+/** La página Jurídico ofrece una demo de quince minutos: el formulario dice lo mismo que el botón. */
 const SUB_PIEZA = '15 minutos, tu proceso, datos de muestra. Te respondemos en un día laborable.'
 
 // La API corta en 2000 y las fricciones ocupan hasta 383: así nunca se pierde lo escrito.

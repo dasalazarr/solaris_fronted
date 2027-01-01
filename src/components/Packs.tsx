@@ -2,8 +2,8 @@
 
 import { MapPinned, Scale, ShieldCheck, ShoppingCart } from 'lucide-react'
 import { PACKS } from '../data/content'
-import { track } from '../lib/analytics'
 import { useDemoRequest } from '../lib/demoRequest'
+import { AreaLink } from './AreaLink'
 import { Container, Evidence, Reveal, SectionTitle, cx } from './ui'
 
 const ICONS = {
@@ -50,22 +50,15 @@ export function Packs() {
                 <div className="mt-auto pt-5 pr-24">
                   <h3 className="headline text-[32px] md:text-[40px]">{p.name}</h3>
                   <p className="mt-2 text-[16px] opacity-80">{p.line}</p>
-                  {p.demoHere ? (
-                    <a
-                      href="#demo"
-                      onClick={() => track('ver_como_funciona', { section: 'procesos' })}
+                  {p.area ? (
+                    <AreaLink
+                      to={p.area}
+                      anchor="demo"
+                      section="procesos"
                       className="mt-4 inline-block text-[14.5px] font-medium underline underline-offset-4"
                     >
-                      Probar la demo
-                    </a>
-                  ) : 'href' in p ? (
-                    <a
-                      href={p.href}
-                      onClick={() => track('ver_area', { area: 'calidad', section: 'procesos' })}
-                      className="mt-4 inline-block text-[14.5px] font-medium underline underline-offset-4"
-                    >
-                      {p.linkLabel}
-                    </a>
+                      Probar la demo<span className="sr-only"> de {p.name}</span>
+                    </AreaLink>
                   ) : (
                     <button
                       type="button"

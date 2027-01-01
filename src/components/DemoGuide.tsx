@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { CalendarDays, CircleCheck, MessageSquare, X } from 'lucide-react'
 import { getUtm, track } from '../lib/analytics'
+import { useArea } from '../lib/area'
 import { AGENDA_URL, CONTACT_EMAIL } from '../lib/site'
 import { usePrefersReducedMotion } from '../lib/hooks'
 import { FREE_MAIL, sendSolicitud } from './DemoForm'
@@ -19,12 +20,6 @@ export type GuideStep = 'bienvenida' | 1 | 2 | 3 | 'hecho' | 'libre'
 
 /** Elementos de la demo a los que se ancla cada paso. */
 export const ANCHORS = { 1: 'demo-abrir-revisar', 2: 'demo-rol', 3: 'demo-aprobar' } as const
-
-export const GUIDE_STEPS = [
-  { title: 'Encuentra la regla', hint: 'La respuesta cita el párrafo de la política que exige la firma. Ábrela en Revisar.' },
-  { title: 'Intenta aprobarlo', hint: 'Estás como Solicitante, sin permiso de firma: la regla no te deja aprobar. Cambia el rol a Dirección financiera.' },
-  { title: 'Apruébalo', hint: 'Ahora sí. Revisa el borrador y apruébalo.' },
-] as const
 
 /** Anillo que señala dónde actuar en el paso actual. */
 export const HINT_RING = 'ring-2 ring-solar ring-offset-2 motion-safe:animate-pulse'
@@ -115,25 +110,17 @@ export function WelcomeDialog({
   onStart: () => void
   onSkip: () => void
 }) {
+  const { guide } = useArea().area.demo
   return (
     <Modal open={open} onClose={onSkip} labelledBy="bienvenida-titulo">
       <div className="@container relative p-6 md:p-8">
         <CloseButton onClick={onSkip} label="Cerrar y explorar por mi cuenta" />
         <SolarisMascota size={56} flota />
-        <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-ink/60 uppercase">
-          Demo · datos de muestra
-        </p>
-        {/* Dos líneas a cualquier ancho: corta en la coma y la letra se ajusta al ancho de la ventana. */}
+        <p className="mt-5 font-mono text-[11px] tracking-[0.08em] text-ink/60 uppercase">Demo</p>
         <h2 id="bienvenida-titulo" className="headline mt-3 text-[min(8.3cqw,38px)]">
-          <span className="block">Un pedido de 18.450&nbsp;€,</span>{' '}
-          <span className="block">
-            a punto de salir <Evidence italic>sin la firma.</Evidence>
-          </span>
+          {guide.claim} <Evidence italic>{guide.giro}</Evidence>
         </h2>
-        <p className="mt-4 text-[16px] leading-relaxed text-ink/70">
-          Tu política exige la firma de Dirección financiera por encima de 15.000&nbsp;€. En tres pasos
-          verás cómo Solaris lo para y deja que lo apruebe solo quien debe.
-        </p>
+        <p className="mt-4 text-[16px] leading-relaxed text-ink/70">{guide.welcome}</p>
         <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center">
           {/* El primer foco va a la acción recomendada. */}
           <Button size="lg" onClick={onStart} autoFocus>
@@ -159,6 +146,7 @@ const GAP = 12
 const WIDTH = 320
 
 export function CoachMark({ step, onSkip }: { step: GuideStep; onSkip: () => void }) {
+  const { steps } = useArea().area.demo.guide
   const reduced = usePrefersReducedMotion()
   const [pos, setPos] = useState<Pos>(null)
   const [narrow, setNarrow] = useState(false)
@@ -192,9 +180,16 @@ export function CoachMark({ step, onSkip }: { step: GuideStep; onSkip: () => voi
       const r = el.getBoundingClientRect()
       // Al lado si cabe, para no tapar lo que hay debajo; si no, debajo o encima.
       if (window.innerWidth >= 1024 && r.right + GAP + WIDTH + 16 < window.innerWidth)
-        return setPos({ top: Math.max(16, r.top + r.height / 2 - 70), left: r.right + GAP, side: 'right' })
+        return setPos({
+          top: Math.max(16, r.top + r.height / 2 - 70),
+          left: r.right + GAP,
+          side: 'right',
+        })
       const below = r.bottom + GAP + 170 < window.innerHeight || r.top < 190
-      const left = Math.min(Math.max(16, r.left + r.width / 2 - WIDTH / 2), window.innerWidth - WIDTH - 16)
+      const left = Math.min(
+        Math.max(16, r.left + r.width / 2 - WIDTH / 2),
+        window.innerWidth - WIDTH - 16,
+      )
       setPos({ top: below ? r.bottom + GAP : r.top - GAP, left, side: below ? 'below' : 'above' })
     }
     const schedule = () => {
@@ -212,7 +207,7 @@ export function CoachMark({ step, onSkip }: { step: GuideStep; onSkip: () => voi
   }, [anchorId])
 
   if (typeof step !== 'number') return null
-  const s = GUIDE_STEPS[step - 1]
+  const s = steps[step - 1]
   const card = (
     <div
       role="dialog"
@@ -222,11 +217,14 @@ export function CoachMark({ step, onSkip }: { step: GuideStep; onSkip: () => voi
     >
       <div className="flex items-center justify-between gap-3">
         <p className="font-mono text-[11px] tracking-[0.08em] text-solar uppercase">
-          Paso {step} de {GUIDE_STEPS.length}
+          Paso {step} de {steps.length}
         </p>
         <div className="flex gap-1" aria-hidden="true">
-          {GUIDE_STEPS.map((_, i) => (
-            <span key={i} className={cx('h-1 w-5 rounded-full', i < step ? 'bg-solar' : 'bg-white/20')} />
+          {steps.map((_, i) => (
+            <span
+              key={i}
+              className={cx('h-1 w-5 rounded-full', i < step ? 'bg-solar' : 'bg-white/20')}
+            />
           ))}
         </div>
       </div>
@@ -236,7 +234,11 @@ export function CoachMark({ step, onSkip }: { step: GuideStep; onSkip: () => voi
       <p className="mt-1 text-[14px] leading-relaxed text-white/75" aria-live="polite">
         {s.hint}
       </p>
-      <button type="button" onClick={onSkip} className="mt-3 text-[13px] text-white/60 hover:text-white hover:underline">
+      <button
+        type="button"
+        onClick={onSkip}
+        className="mt-3 text-[13px] text-white/60 hover:text-white hover:underline"
+      >
         Saltar recorrido
       </button>
     </div>
@@ -268,7 +270,8 @@ function validate(f: Quick) {
   if (!f.nombre.trim()) e.nombre = 'Falta tu nombre.'
   if (!f.empresa.trim()) e.empresa = 'Falta la empresa.'
   if (!f.correo.trim()) e.correo = 'Falta el correo.'
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo)) e.correo = 'Revisa el correo: nombre@empresa.com.'
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.correo))
+    e.correo = 'Revisa el correo: nombre@empresa.com.'
   else if (FREE_MAIL.test(f.correo)) e.correo = 'Usa el correo de tu empresa, no uno personal.'
   if (!f.privacidad) e.privacidad = 'Acepta la política de privacidad para enviarlo.'
   return e
@@ -281,10 +284,11 @@ const input = (err?: string) =>
   )
 
 /**
- * Tres campos y la casilla de privacidad. Proceso (Compras) y perfil (cliente) los pone
+ * Tres campos y la casilla de privacidad. Proceso (el del área) y perfil (cliente) los pone
  * la demo; la API (`/api/solicitud`) los exige igual que al formulario largo.
  */
 function QuickForm({ section, onSent }: { section: string; onSent: () => void }) {
+  const { area } = useArea()
   const [f, setF] = useState<Quick>(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<keyof Quick, string>>>({})
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -307,13 +311,13 @@ function QuickForm({ section, onSent }: { section: string; onSent: () => void })
     const ok = await sendSolicitud({
       ...f,
       perfil: 'cliente',
-      proceso: 'Compras',
-      comentario: 'Solicitud desde la demo pública de compras (formulario corto).',
+      proceso: area.process,
+      comentario: `Solicitud desde la demo pública de ${area.label.toLowerCase()} (formulario corto).`,
       origen: section,
       ...getUtm(),
     })
     setState(ok ? 'sent' : 'error')
-    track(ok ? 'form_enviado' : 'form_error', { section, perfil: 'cliente', proceso: 'Compras' })
+    track(ok ? 'form_enviado' : 'form_error', { section, perfil: 'cliente', proceso: area.process })
     if (ok) onSent()
   }
 
@@ -323,11 +327,19 @@ function QuickForm({ section, onSent }: { section: string; onSent: () => void })
         <CircleCheck className="size-9 text-salvia-ink" strokeWidth={1.5} />
         <h3 className="headline mt-4 text-[28px]">Recibido, {f.nombre.trim().split(' ')[0]}.</h3>
         <p className="mt-3 text-[15.5px] leading-relaxed text-ink/70">
-          Te escribimos a <strong className="font-medium text-ink">{f.correo}</strong> en un día laborable
-          con una propuesta de fecha.{AGENDA_URL && ' Si lo prefieres, reserva ya la llamada.'}
+          Te escribimos a <strong className="font-medium text-ink">{f.correo}</strong> en un día
+          laborable con una propuesta de fecha.
+          {AGENDA_URL && ' Si lo prefieres, reserva ya la llamada.'}
         </p>
         {AGENDA_URL && (
-          <Button as="a" href={AGENDA_URL} target="_blank" rel="noopener noreferrer" size="lg" className="mt-6 w-fit">
+          <Button
+            as="a"
+            href={AGENDA_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            size="lg"
+            className="mt-6 w-fit"
+          >
             <CalendarDays className="size-4" /> Reservar llamada
           </Button>
         )}
@@ -367,7 +379,13 @@ function QuickForm({ section, onSent }: { section: string; onSent: () => void })
       ))}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="q-web">No rellenar</label>
-        <input id="q-web" tabIndex={-1} autoComplete="off" value={f.web} onChange={(e) => set('web', e.target.value)} />
+        <input
+          id="q-web"
+          tabIndex={-1}
+          autoComplete="off"
+          value={f.web}
+          onChange={(e) => set('web', e.target.value)}
+        />
       </div>
       <div>
         <label className="flex items-start gap-3 text-[14px] leading-snug text-ink/75">
@@ -427,27 +445,33 @@ export function RequestDialog({
   onClose: () => void
   onSent: () => void
 }) {
+  const { guide } = useArea().area.demo
   return (
-    <Modal open={open} onClose={onClose} labelledBy="pedir-titulo" className="max-h-[calc(100dvh-32px)] overflow-y-auto">
+    <Modal
+      open={open}
+      onClose={onClose}
+      labelledBy="pedir-titulo"
+      className="max-h-[calc(100dvh-32px)] overflow-y-auto"
+    >
       <div className="relative p-6 md:p-8">
         <CloseButton onClick={onClose} label="Cerrar y seguir explorando" />
         {done && (
           <div className="mb-6 flex items-start gap-3 rounded-xl bg-salvia p-3.5 text-salvia-ink">
             <CircleCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <p className="text-[14.5px] leading-relaxed">
-              <span className="font-medium">Hecho.</span> El pedido sale con la firma que exige la política, y
-              queda registrado quién lo aprobó, con qué rol y por qué párrafo.
+              <span className="font-medium">Hecho.</span> {guide.done}
             </p>
           </div>
         )}
         <h2 id="pedir-titulo" className="headline pr-8 text-[28px] md:text-[34px]">
           ¿Lo vemos{' '}
           <Evidence italic giro>
-            con tu política?
+            con tus documentos?
           </Evidence>
         </h2>
         <p className="mt-3 mb-6 text-[15.5px] leading-relaxed text-ink/70">
-          Una llamada de 30 minutos con tu caso. Déjanos tres datos y te respondemos en un día laborable.
+          Una llamada de 30 minutos con tu caso. Déjanos tres datos y te respondemos en un día
+          laborable.
         </p>
         <QuickForm section={done ? 'demo-corto-guiado' : 'demo-corto'} onSent={onSent} />
       </div>

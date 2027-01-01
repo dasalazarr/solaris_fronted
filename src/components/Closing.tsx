@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import { useArea } from '../lib/area'
 import { useDemoRequest } from '../lib/demoRequest'
 import { CONTACT_EMAIL } from '../lib/site'
 import { useInView, usePageVisible, usePrefersReducedMotion } from '../lib/hooks'
@@ -88,6 +89,7 @@ export function ClosingShell({
 }
 
 export function Closing() {
+  const note = useArea().area.closingNote
   const { requestDemo } = useDemoRequest()
   return (
     <ClosingShell labelledBy="h-cierre">
@@ -101,7 +103,7 @@ export function Closing() {
         </Evidence>
       </h2>
       <p className="mx-auto mt-6 max-w-[520px] text-[17px] leading-relaxed text-white/65">
-        Una reunión de 30 minutos con tu sector y datos de muestra. Sin compromiso.
+        Una reunión de 30 minutos con un caso de tu sector. Sin compromiso.
       </p>
       <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Button size="lg" onClick={() => requestDemo('cierre')}>
@@ -111,6 +113,11 @@ export function Closing() {
           Escribirnos
         </Button>
       </div>
+      {note && (
+        <p className="mx-auto mt-9 max-w-[620px] text-[13.5px] text-balance text-white/66">
+          {note}
+        </p>
+      )}
     </ClosingShell>
   )
 }

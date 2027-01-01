@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 import {
   AlertTriangle,
@@ -8,6 +10,7 @@ import {
   Lock,
   MessageSquareText,
 } from 'lucide-react'
+import { useArea } from '../lib/area'
 import { cx } from './ui'
 
 /** Window chrome around Solaris product surfaces (hero capture, demo, bento crops). */
@@ -15,7 +18,8 @@ export function ProductWindow({
   children,
   active = 'Preguntar',
   className,
-  env = 'Demostración · datos de muestra',
+  // Principio 4: la ventana dice dónde corre lo que se enseña.
+  env = 'Demo en la nube',
   sidebar = true,
 }: {
   children: ReactNode
@@ -25,6 +29,7 @@ export function ProductWindow({
   /** Menú lateral decorativo. Se oculta donde ya hay pestañas de verdad. */
   sidebar?: boolean
 }) {
+  const { area } = useArea()
   // El mismo menú que product/components/workspace/Shell.tsx.
   const nav = [
     { label: 'Preguntar', icon: MessageSquareText },
@@ -52,48 +57,48 @@ export function ProductWindow({
         </div>
         <div className="mx-auto flex min-w-0 items-center gap-1.5 truncate rounded-md bg-white/70 px-3 py-1 whitespace-nowrap font-mono text-[11px] text-ink/60">
           <Lock className="size-3" aria-hidden="true" />
-          solaris · caso de muestra · Proceso de compra
+          solaris · {area.windowName}
         </div>
         <span className="hidden font-mono text-[10.5px] text-ink/60 sm:block">{env}</span>
       </div>
       <div className="flex min-h-0">
         {sidebar && (
-        <aside
-          aria-hidden="true"
-          className="hidden w-[176px] shrink-0 flex-col gap-0.5 border-r border-ink/8 bg-[#f7f6f2] p-3 md:flex"
-        >
-          <div className="mb-3 flex items-center gap-2 px-2 pt-1">
-            <span className="size-3.5 rounded-full bg-solar" />
-            <span className="text-[13px] font-semibold">Solaris</span>
-          </div>
-          {nav.map(({ label, icon: Icon }) => (
-            <div
-              key={label}
-              className={cx(
-                'flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px]',
-                label === active
-                  ? 'bg-white font-medium shadow-sm ring-1 ring-ink/6'
-                  : 'text-ink/60',
-              )}
-            >
-              <Icon className="size-3.5" aria-hidden="true" />
-              {label}
+          <aside
+            aria-hidden="true"
+            className="hidden w-[176px] shrink-0 flex-col gap-0.5 border-r border-ink/8 bg-[#f7f6f2] p-3 md:flex"
+          >
+            <div className="mb-3 flex items-center gap-2 px-2 pt-1">
+              <span className="size-3.5 rounded-full bg-solar" />
+              <span className="text-[13px] font-semibold">Solaris</span>
             </div>
-          ))}
-          <div className="my-2 border-t border-ink/8" />
-          {navSecundario.map(({ label, icon: Icon }) => (
-            <div
-              key={label}
-              className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-ink/60"
-            >
-              <Icon className="size-3.5" aria-hidden="true" />
-              {label}
+            {nav.map(({ label, icon: Icon }) => (
+              <div
+                key={label}
+                className={cx(
+                  'flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px]',
+                  label === active
+                    ? 'bg-white font-medium shadow-sm ring-1 ring-ink/6'
+                    : 'text-ink/60',
+                )}
+              >
+                <Icon className="size-3.5" aria-hidden="true" />
+                {label}
+              </div>
+            ))}
+            <div className="my-2 border-t border-ink/8" />
+            {navSecundario.map(({ label, icon: Icon }) => (
+              <div
+                key={label}
+                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-ink/60"
+              >
+                <Icon className="size-3.5" aria-hidden="true" />
+                {label}
+              </div>
+            ))}
+            <div className="mt-auto rounded-md bg-salvia px-2 py-1.5 font-mono text-[10.5px] text-salvia-ink">
+              {area.windowName} · {area.docs} docs
             </div>
-          ))}
-          <div className="mt-auto rounded-md bg-salvia px-2 py-1.5 font-mono text-[10.5px] text-salvia-ink">
-            Proceso de compra · 5 docs
-          </div>
-        </aside>
+          </aside>
         )}
         <div className="min-w-0 flex-1">{children}</div>
       </div>

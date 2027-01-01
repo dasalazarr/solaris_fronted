@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FocusEvent, PointerEvent } from 'react'
 import { Pause, Play, Sparkles, X } from 'lucide-react'
-import { DEMO_QA } from '../data/content'
 import { track } from '../lib/analytics'
+import { useArea } from '../lib/area'
 import { DEMO_APP_ID, DEMO_EVIDENCE_ID, DEMO_SIDE_BY_SIDE, openDemo } from '../lib/demoIntent'
 import type { DemoIntent } from '../lib/demoIntent'
 import { useInView, useMediaQuery, usePageVisible, usePrefersReducedMotion } from '../lib/hooks'
@@ -12,10 +12,7 @@ import { EvidenceQuote, ProductWindow, WithCites } from './ProductWindow'
 import { cx } from './ui'
 
 const LOOP_MS = 9000
-const QA = DEMO_QA[0]
 const DEMO_HREF = `#${DEMO_APP_ID}`
-/** La respuesta sin los marcadores [n], para quien no ve la animación. */
-const ANSWER_PLAIN = QA.answer.replace(/\s*\[\d+\]/g, '')
 
 /**
  * Looping reproduction of the "Preguntar" screen: the question types itself,
@@ -27,6 +24,13 @@ const ANSWER_PLAIN = QA.answer.replace(/\s*\[\d+\]/g, '')
  * final y espera, para que nada desaparezca bajo el cursor.
  */
 export function HeroCapture() {
+  const { area } = useArea()
+  const { capture, docs, demo } = area
+  const QA = demo.qa[0]
+  /** La respuesta sin los marcadores [n], para quien no ve la animación. */
+  const answerPlain = QA.answer.replace(/\s*\[\d+\]/g, '')
+  const action = QA.action
+  const actionTab = action?.tab ?? 'Huecos'
   const reduced = usePrefersReducedMotion()
   const visible = usePageVisible()
   const [ref, inView] = useInView<HTMLDivElement>({
@@ -101,7 +105,7 @@ export function HeroCapture() {
     <div ref={ref} className="relative">
       <div
         role="group"
-        aria-label="Vista previa de Solaris con datos de muestra"
+        aria-label="Vista previa de Solaris"
         onPointerEnter={onPointerEnter}
         onPointerLeave={() => setHovered(false)}
         onFocus={onFocus}
@@ -109,8 +113,8 @@ export function HeroCapture() {
       >
         {/* La animación se oculta a los lectores de pantalla; esto dice lo mismo de una vez. */}
         <p className="sr-only">
-          Pregunta: {QA.question} Respuesta: {ANSWER_PLAIN} La cita 1 abre el párrafo exacto de la
-          página {QA.citations[0].page} de la política. Las citas y la aprobación se pueden abrir en
+          Pregunta: {QA.question} Respuesta: {answerPlain} La cita 1 abre el párrafo exacto:{' '}
+          {capture.policy}, página {QA.citations[0].page}. Las citas y la regla se pueden abrir en
           la demostración.
         </p>
         <ProductWindow className="text-left" active="Preguntar">
@@ -142,7 +146,7 @@ export function HeroCapture() {
                       aria-hidden="true"
                       className="flex items-center gap-2 pt-1 font-mono text-[12px] text-ink/60"
                     >
-                      <Sparkles className="size-3.5" /> Buscando en 5 documentos…
+                      <Sparkles className="size-3.5" /> Buscando en {docs} documentos…
                     </p>
                   )}
                   {showAnswer && (
@@ -190,16 +194,16 @@ export function HeroCapture() {
                 )}
               >
                 <span>
-                  <span className="font-mono text-[11.5px]">Regla R-03</span> · requiere aprobación
-                  de Dirección financiera
+                  <span className="font-mono text-[11.5px]">Regla {action?.rule}</span> ·{' '}
+                  {action?.text}
                 </span>
                 <a
                   href={DEMO_HREF}
-                  onClick={go({ tab: 'Revisar' }, 'revisar')}
-                  aria-label="Abrir el pedido PC-0412 en Revisar, en la demostración"
+                  onClick={go({ tab: actionTab }, actionTab.toLowerCase())}
+                  aria-label={capture.actionLabel}
                   className="inline-flex min-h-8 items-center rounded-full bg-solar px-3 py-1 text-[12px] sm:min-h-6 font-medium whitespace-nowrap transition-[filter] hover:brightness-95"
                 >
-                  Abrir en Revisar →
+                  {actionTab === 'Revisar' ? 'Abrir en Revisar' : 'Ver en Huecos'} →
                 </a>
               </div>
 
@@ -233,14 +237,12 @@ export function HeroCapture() {
                   pág. {QA.citations[0].page} · {QA.citations[0].section}
                 </p>
                 <div className="mt-4 rounded-lg bg-sheet p-4 ring-1 ring-ink/6">
-                  <p className="mb-2 font-mono text-[10px] text-ink/60">
-                    2 · Autorizaciones previas
-                  </p>
+                  <p className="mb-2 font-mono text-[10px] text-ink/60">{capture.chapter}</p>
                   <div className="mb-3 space-y-1.5">
                     <div className="h-1.5 w-full rounded bg-ink/8" />
                     <div className="h-1.5 w-4/5 rounded bg-ink/8" />
                   </div>
-                  <p className="mb-1.5 font-mono text-[10px] text-ink/60">2.1 · Umbrales</p>
+                  <p className="mb-1.5 font-mono text-[10px] text-ink/60">{capture.clause}</p>
                   <EvidenceQuote
                     quote={QA.citations[0].quote}
                     mark={QA.citations[0].mark}
