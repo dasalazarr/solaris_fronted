@@ -8,6 +8,7 @@ const columns = (base: string) => [
     links: [
       { label: 'Cómo funciona', href: `${base}#demo` },
       { label: 'Procesos', href: `${base}#procesos` },
+      { label: 'Calidad y exportación', href: `${BASE_PATH}/calidad-y-exportacion` },
       { label: 'Preguntas', href: `${base}#preguntas` },
       { label: 'Entrar con tu código', href: PRODUCT_URL },
     ],
@@ -59,7 +60,7 @@ export function Footer({ base = '' }: { base?: string }) {
           ))}
         </div>
         <div className="mt-14 flex flex-col justify-between gap-3 border-t border-white/8 pt-6 font-mono text-[11.5px] text-white/50 sm:flex-row">
-          <span>© {new Date().getFullYear()} Illarium</span>
+          <span>© {new Date().getFullYear()} Illarium · Pamplona</span>
           <a href="https://dasalazarr.com" className="hover:text-white/70">
             dasalazarr.com
           </a>

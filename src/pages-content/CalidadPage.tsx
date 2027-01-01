@@ -1,19 +1,25 @@
+import { AreaSwitch } from '../components/AreaSwitch'
 import { CasoWindow } from '../components/CasoWindow'
+import { ClosingShell } from '../components/Closing'
 import { DemoForm } from '../components/DemoForm'
+import { FaqList } from '../components/Faq'
+import { Footer } from '../components/Footer'
+import { Nav } from '../components/Nav'
 import { PageEffects } from '../components/PageEffects'
-import { Antetitulo, PiezaFooter, SolCierre, Titulo } from '../components/Pieza'
+import { Antetitulo, Titulo } from '../components/Pieza'
 import { PedirDemo } from '../components/PiezaCta'
 import { VideoCalidad } from '../components/VideoCalidad'
-import { Button, Container, Evidence, Logo, Reveal } from '../components/ui'
-import { AGRO_COMPANY, AGRO_WINDOW } from '../data/agro'
+import { Button, Container, Evidence, Reveal } from '../components/ui'
+import { AGRO_COMPANY, AGRO_FAQ, AGRO_NAV, AGRO_WINDOW } from '../data/agro'
 import { DemoRequestProvider } from '../lib/demoRequest'
-import { CONTACT_EMAIL } from '../lib/site'
+import { BASE_PATH, CONTACT_EMAIL } from '../lib/site'
 
 /*
- * Pieza «Calidad y exportación» (ADR-0037, raíz): se comparte solo por enlace directo, con noindex,
- * sin entrada desde la portada ni el sitemap. Habla al comprador de calidad de una pyme
- * agroalimentaria: su vocabulario, sin IA en el titular, interior claro y la persona detrás.
- * El caso es el proceso de muestra `agro` del producto, con datos ficticios.
+ * Página «Calidad y exportación» (ADR-0037, raíz). Desde el 31/12/2026 está enlazada con la portada:
+ * selector de área, tarjeta del proceso y pie. Sigue con noindex y fuera del sitemap.
+ * Comparte con la portada cabecera, cierre, pie y fondos. Lo que no comparte es a propósito: hero
+ * claro, vocabulario de calidad y sin IA en el titular, porque la portada oscura no convenció a
+ * este comprador. El caso es el proceso de muestra `agro` del producto, con datos ficticios.
  */
 
 const MAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Solaris · calidad y exportación')}`
@@ -63,29 +69,32 @@ export function CalidadPage() {
       </a>
 
       <div className="pieza-clara bg-sheet text-ink">
-        <header className="sticky top-0 z-20 border-b border-ink/10 bg-sheet/88 backdrop-blur-md">
-          <Container className="flex h-16 items-center justify-between gap-4">
-            <a href="#top" aria-label="Solaris, volver arriba">
-              <Logo tone="dark" withBy className="max-md:[&>span:last-child]:hidden" />
-            </a>
-            <PedirDemo origin="cabecera" size="sm">
-              Pedir una demo
-            </PedirDemo>
-          </Container>
-        </header>
+        <Nav
+          tone="light"
+          links={AGRO_NAV}
+          homeHref={BASE_PATH}
+          homeLabel="Solaris, ir a la página principal"
+          demo={{
+            origin: 'pieza-calidad-cabecera',
+            label: 'Pedir una demo',
+            short: 'Pedir una demo',
+            perfil: 'cliente',
+            proceso: 'Calidad',
+          }}
+        />
 
         <main id="contenido">
           {/* Hero */}
           <section
             id="top"
             aria-labelledby="h-calidad"
-            className="scroll-mt-20 pt-14 pb-20 text-center md:pt-20 md:pb-24"
+            className="pt-28 pb-20 text-center md:pt-34 md:pb-28"
           >
             <Container>
-              <Antetitulo>Para calidad y exportación en la industria agroalimentaria</Antetitulo>
+              <AreaSwitch current="calidad" tone="light" />
               <h1
                 id="h-calidad"
-                className="headline mx-auto mt-5 max-w-[17ch] text-[38px] leading-[1.04] tracking-[-0.03em] md:text-[60px] lg:text-[70px]"
+                className="headline mx-auto mt-7 max-w-[17ch] text-[38px] leading-[1.04] tracking-[-0.03em] md:text-[60px] lg:text-[70px]"
               >
                 Lo que pide cada cadena y cada país,{' '}
                 <Evidence italic giro>
@@ -93,9 +102,10 @@ export function CalidadPage() {
                 </Evidence>
               </h1>
               <p className="mx-auto mt-6 max-w-[640px] text-[17px] leading-relaxed text-ink/66 md:text-[19px]">
-                Certificados que vencen, fichas hechas contra una especificación antigua,
-                expediciones sin su certificado sanitario. Solaris los cruza con tu manual de
-                calidad, te enseña la página exacta y espera la firma de quien corresponde.
+                Para la industria agroalimentaria. Certificados que vencen, fichas hechas contra una
+                especificación antigua, expediciones sin su certificado sanitario: Solaris los cruza
+                con tu manual, te enseña la página exacta y retiene lo que no cuadra hasta que se
+                resuelve.
               </p>
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Button as="a" href="#caso" size="lg">
@@ -123,7 +133,7 @@ export function CalidadPage() {
           </section>
 
           {/* El problema */}
-          <section aria-labelledby="h-problema" className="bg-solar-soft/45 py-20 md:py-28">
+          <section aria-labelledby="h-problema" className="bg-paper py-20 md:py-28">
             <Container>
               <Antetitulo>El problema</Antetitulo>
               <Titulo id="h-problema">
@@ -157,6 +167,7 @@ export function CalidadPage() {
 
           {/* En uso: la película de calidad y exportación (video/, ADR-0037) */}
           <section
+            id="video"
             aria-labelledby="h-video"
             className="sobre-oscuro bg-ink bg-[radial-gradient(70%_50%_at_50%_100%,rgba(242,181,68,.14),transparent_70%)] py-20 text-white md:py-28"
           >
@@ -184,7 +195,7 @@ export function CalidadPage() {
           </section>
 
           {/* Cómo funciona */}
-          <section aria-labelledby="h-como" className="py-20 md:py-28">
+          <section id="como-funciona" aria-labelledby="h-como" className="py-20 md:py-28">
             <Container>
               <Antetitulo>Cómo funciona</Antetitulo>
               <Titulo id="h-como">
@@ -214,7 +225,7 @@ export function CalidadPage() {
           </section>
 
           {/* Confianza */}
-          <section aria-labelledby="h-confianza" className="bg-solar-soft/45 py-20 md:py-28">
+          <section id="confianza" aria-labelledby="h-confianza" className="bg-paper py-20 md:py-28">
             <Container>
               <Antetitulo>Confianza</Antetitulo>
               <Titulo id="h-confianza">
@@ -254,7 +265,8 @@ export function CalidadPage() {
                   </h3>
                   <p className="text-[16px] text-ink/66">
                     Firma quien dice tu manual: calidad, exportación o gerencia. Queda registrado
-                    quién firmó, cuándo y qué texto aprobó.
+                    quién, cuándo y qué texto aprobó. Si lo que falta es un documento, la firma no
+                    lo sustituye.
                   </p>
                   <span className="mt-2 justify-self-start rounded-full bg-solar-soft px-3 py-1 text-[13px] font-semibold text-solar-ink">
                     Pendiente de firma: Dirección de Calidad
@@ -315,37 +327,78 @@ export function CalidadPage() {
             </Container>
           </section>
 
-          {/* Cierre */}
+          {/* Preguntas */}
           <section
-            aria-labelledby="h-cierre"
-            className="sobre-oscuro bg-ink bg-[radial-gradient(60%_55%_at_50%_0%,rgba(242,181,68,.16),transparent_70%)] py-24 text-center text-white md:py-30"
+            id="preguntas"
+            aria-labelledby="h-preguntas"
+            className="border-t border-ink/6 py-20 md:py-28"
           >
-            <Container>
-              <SolCierre />
-              <h2 id="h-cierre" className="headline text-[34px] leading-[1.06] md:text-[50px]">
-                ¿Lo vemos con un caso{' '}
-                <Evidence italic giro onDark>
-                  como el tuyo?
-                </Evidence>
-              </h2>
-              <p className="mx-auto mt-5 max-w-[560px] text-[17px] text-white/76 md:text-[19px]">
-                Quince minutos, por videollamada. Con datos de muestra y sin compromiso.
-              </p>
-              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                <PedirDemo origin="cierre">Pedir la demo de 15 minutos</PedirDemo>
-                <Button as="a" href={MAIL} size="lg" variant="ghost-dark">
-                  Escribir a Diego
-                </Button>
+            <Container className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+              <div>
+                <Antetitulo>Preguntas</Antetitulo>
+                <Titulo id="h-preguntas">
+                  Lo que conviene saber{' '}
+                  <Evidence italic giro>
+                    antes de la demo.
+                  </Evidence>
+                </Titulo>
               </div>
-              <p className="mx-auto mt-11 max-w-[620px] text-[13.5px] text-white/62">
-                Caso ficticio con datos de muestra. Solaris no certifica el cumplimiento de ninguna
-                norma ni sustituye a tu auditoría.
-              </p>
+              <FaqList items={AGRO_FAQ} />
             </Container>
           </section>
+
+          {/* Vuelta a la portada: el mismo motor en otros procesos */}
+          <section aria-labelledby="h-otros" className="bg-paper py-20 md:py-24">
+            <Container className="flex flex-col gap-9 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <Antetitulo>Otros procesos</Antetitulo>
+                <Titulo id="h-otros">
+                  Calidad es un proceso.{' '}
+                  <Evidence italic giro>
+                    El motor es el mismo.
+                  </Evidence>
+                </Titulo>
+                <p className="mt-5 max-w-[56ch] text-[17px] text-ink/66 md:text-[18px]">
+                  Compras funciona igual: tus reglas, la página exacta y la firma de una persona. Su
+                  demo se puede probar ahora, sin pedir cita.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button as="a" href={`${BASE_PATH}#demo`} size="lg" variant="ink">
+                  Probar la demo de Compras
+                </Button>
+                <Button as="a" href={`${BASE_PATH}#procesos`} size="lg" variant="ghost-light">
+                  Ver todos los procesos
+                </Button>
+              </div>
+            </Container>
+          </section>
+
+          {/* Cierre */}
+          <ClosingShell labelledBy="h-cierre">
+            <h2 id="h-cierre" className="headline text-[38px] md:text-[60px] lg:text-[70px]">
+              ¿Lo vemos con un caso{' '}
+              <Evidence italic giro onDark>
+                como el tuyo?
+              </Evidence>
+            </h2>
+            <p className="mx-auto mt-6 max-w-[560px] text-[17px] leading-relaxed text-balance text-white/76 md:text-[19px]">
+              Quince minutos, por videollamada. Con datos de muestra y sin compromiso.
+            </p>
+            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+              <PedirDemo origin="cierre">Pedir la demo de 15 minutos</PedirDemo>
+              <Button as="a" href={MAIL} size="lg" variant="ghost-dark">
+                Escribir a Diego
+              </Button>
+            </div>
+            <p className="mx-auto mt-9 max-w-[620px] text-[13.5px] text-balance text-white/66">
+              Caso ficticio con datos de muestra. Solaris no certifica el cumplimiento de ninguna
+              norma ni sustituye a tu auditoría.
+            </p>
+          </ClosingShell>
         </main>
 
-        <PiezaFooter />
+        <Footer base={BASE_PATH} />
       </div>
 
       <DemoForm />

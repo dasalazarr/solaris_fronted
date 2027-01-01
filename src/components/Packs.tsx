@@ -47,7 +47,7 @@ export function Packs() {
                 <span className="w-fit rounded-full bg-white/60 px-3 py-1 font-mono text-[11px]">
                   {p.status}
                 </span>
-                <div className="mt-auto pr-24">
+                <div className="mt-auto pt-5 pr-24">
                   <h3 className="headline text-[32px] md:text-[40px]">{p.name}</h3>
                   <p className="mt-2 text-[16px] opacity-80">{p.line}</p>
                   {p.demoHere ? (
@@ -57,6 +57,14 @@ export function Packs() {
                       className="mt-4 inline-block text-[14.5px] font-medium underline underline-offset-4"
                     >
                       Probar la demo
+                    </a>
+                  ) : 'href' in p ? (
+                    <a
+                      href={p.href}
+                      onClick={() => track('ver_area', { area: 'calidad', section: 'procesos' })}
+                      className="mt-4 inline-block text-[14.5px] font-medium underline underline-offset-4"
+                    >
+                      {p.linkLabel}
                     </a>
                   ) : (
                     <button

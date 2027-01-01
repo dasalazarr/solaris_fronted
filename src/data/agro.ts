@@ -2,7 +2,9 @@
 // product/lib/templates/agro.json: el producto es la fuente. Empresa, cadenas, entidades y personas
 // son ficticias. Si cambia la plantilla agro, cambia esto.
 
+import { BASE_PATH } from '../lib/site'
 import type { CasoItem, CasoWindowData } from './caso'
+import type { FaqItem, NavLink } from './content'
 
 export const AGRO_COMPANY = 'Conservas Ficticias Zalduna'
 
@@ -158,3 +160,39 @@ export const AGRO_WINDOW: CasoWindowData = {
   trackEvent: 'pieza_calidad_hueco',
   cases: AGRO_CASES,
 }
+
+/** Menú de la página. El último enlace vuelve a la portada. */
+export const AGRO_NAV: readonly NavLink[] = [
+  { label: 'Cómo funciona', href: '#como-funciona' },
+  { label: 'Vídeo', href: '#video' },
+  { label: 'Confianza', href: '#confianza' },
+  { label: 'Preguntas', href: '#preguntas' },
+  { label: 'Otros procesos', href: `${BASE_PATH}#procesos` },
+]
+
+export const AGRO_FAQ: readonly FaqItem[] = [
+  {
+    q: '¿Sabe Solaris qué exige cada país o cada cadena?',
+    a: 'No. Comprueba las reglas que escribimos contigo a partir de tu manual y de las especificaciones de tus clientes. Si algo no está en tus documentos, responde «no consta».',
+  },
+  {
+    q: '¿Usa inteligencia artificial?',
+    a: 'Sí, para leer y redactar. Si algo cumple o no, lo decide una regla escrita: con los mismos datos, el resultado es siempre el mismo. La demo usa Gemini, de Google, solo con datos de muestra.',
+  },
+  {
+    q: '¿Dónde se quedan mis documentos?',
+    a: 'En el piloto, en un equipo de tu empresa y sin salir a internet. La demo está en la nube y solo usa datos de muestra: no te pedimos ningún documento para verla.',
+  },
+  {
+    q: '¿Lee documentos escaneados?',
+    a: 'Todavía no: empezamos por PDF con texto. El caso de muestra enseña qué pasará con una lectura dudosa: no cuenta para ninguna regla hasta que alguien la valida.',
+  },
+  {
+    q: '¿Sustituye a mi ERP o a mi programa de calidad?',
+    a: 'No. Lee los documentos que los rodean y señala lo que no cuadra. Tus registros se quedan donde están.',
+  },
+  {
+    q: '¿Cuánto cuesta?',
+    a: 'Depende del proceso y del alcance. Antes de empezar el piloto tienes un precio cerrado.',
+  },
+]
